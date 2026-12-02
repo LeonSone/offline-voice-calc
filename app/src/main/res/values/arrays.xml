@@ -86,4 +86,28 @@
         <item>1000</item> <!-- Infinity -->
     </string-array>
 
+    <string-array name="voice_rate_entries">
+        <item>@string/voice_rate_slow</item>
+        <item>@string/voice_rate_normal</item>
+        <item>@string/voice_rate_fast</item>
+    </string-array>
+
+    <string-array name="voice_rate_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <string-array name="voice_timbre_entries">
+        <item>@string/voice_timbre_xiaoxiao</item>
+        <item>@string/voice_timbre_xiaoyi</item>
+        <item>@string/voice_timbre_yunxi</item>
+    </string-array>
+
+    <string-array name="voice_timbre_values">
+        <item>xiaoxiao</item>
+        <item>xiaoyi</item>
+        <item>yunxi</item>
+    </string-array>
+
 </resources>

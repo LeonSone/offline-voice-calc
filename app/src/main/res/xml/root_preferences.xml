@@ -174,6 +174,66 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        app:title="@string/settings_category_voice"
+        app:color="?attr/text_color">
+
+        <SwitchPreferenceCompat
+            app:key="darkempire78.opencalculator.KEY_VOICE_ENABLED"
+            app:title="@string/settings_general_voice"
+            app:summary="@string/settings_general_voice_desc"
+            app:useSimpleSummaryProvider="true"
+            app:icon="@drawable/vibrate"
+            app:singleLineTitle="false"
+            app:defaultValue="true"
+            app:widgetLayout="@drawable/material_switch" />
+
+        <SwitchPreferenceCompat
+            app:key="darkempire78.opencalculator.KEY_VOICE_KEY_ENABLED"
+            app:title="@string/settings_general_voice_key"
+            app:summary="@string/settings_general_voice_key_desc"
+            app:dependency="darkempire78.opencalculator.KEY_VOICE_ENABLED"
+            app:useSimpleSummaryProvider="true"
+            app:icon="@drawable/vibrate"
+            app:singleLineTitle="false"
+            app:defaultValue="true"
+            app:widgetLayout="@drawable/material_switch" />
+
+        <SwitchPreferenceCompat
+            app:key="darkempire78.opencalculator.KEY_VOICE_RESULT_ENABLED"
+            app:title="@string/settings_general_voice_result"
+            app:summary="@string/settings_general_voice_result_desc"
+            app:dependency="darkempire78.opencalculator.KEY_VOICE_ENABLED"
+            app:useSimpleSummaryProvider="true"
+            app:icon="@drawable/vibrate"
+            app:singleLineTitle="false"
+            app:defaultValue="true"
+            app:widgetLayout="@drawable/material_switch" />
+
+        <ListPreference
+            app:key="darkempire78.opencalculator.KEY_VOICE_RATE"
+            app:title="@string/settings_general_voice_rate"
+            app:summary="%s"
+            app:entries="@array/voice_rate_entries"
+            app:entryValues="@array/voice_rate_values"
+            app:dependency="darkempire78.opencalculator.KEY_VOICE_ENABLED"
+            app:icon="@drawable/vibrate"
+            app:singleLineTitle="false"
+            app:defaultValue="1" />
+
+        <ListPreference
+            app:key="darkempire78.opencalculator.KEY_VOICE_TIMBRE"
+            app:title="@string/settings_general_voice_timbre"
+            app:summary="%s"
+            app:entries="@array/voice_timbre_entries"
+            app:entryValues="@array/voice_timbre_values"
+            app:dependency="darkempire78.opencalculator.KEY_VOICE_ENABLED"
+            app:icon="@drawable/vibrate"
+            app:singleLineTitle="false"
+            app:defaultValue="xiaoxiao" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         app:title="@string/settings_category_advanced"
         app:color="?attr/text_color">
 

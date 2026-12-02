@@ -15,8 +15,8 @@ OpenCalc 的 fork。上游 `https://github.com/Darkempire78/OpenCalc`，GPL-3.0�
 | `app/src/main/java/com/darkempire78/opencalculator/speech/` | 语音层唯一入口：`VoicePack` / `ClipSpeaker` / `NumberSpeech` / `VoiceKeyMap` / `VoiceController` / `VoiceCapture` | 新增，自由改 |
 | `app/src/main/java/com/darkempire78/opencalculator/calculator/` | 表达式解析与求值内核 | **不改** |
 | `app/src/main/java/com/darkempire78/opencalculator/activities/MainActivity.kt` | 只允许把既有 `keyVibration` 调用点替换为 `keyFeedback`；等号在成功/错误分支各加一行播报，长按清空补一行；其余不动 | 最小改动 |
-| `app/src/main/res/raw/v_*.pcm` | 27 段语音资源 | 由脚本生成，不手改 |
-| `tools/voice/` | `tokens.tsv`、`synth_sapi.ps1`、`render.ps1`、`check_tokens.py`、`SOURCE.md`、试听样片 | 自由改 |
+| `app/src/main/res/raw/v_*.pcm` | 三套语音资源：`v_` 晓晓、`vy_` 晓伊、`vz_` 云希，各 32 段 | 由脚本生成，不手改 |
+| `tools/voice/` | `tokens.tsv`、`synth_edge.py`、`synth_sapi.ps1`、`render.ps1`、`check_tokens.py`、`SOURCE.md`、试听样片 | 自由改 |
 | `tools/adb/` | 真机自动化与音频分析 | 自由改 |
 | `docs/` | 计划、词表、验收、迁移记录 | 自由改 |
 | `dist/` | 本地构建的 APK，**不进 git**（`.gitignore` 已忽略 `*.apk`） | 产物目录 |
@@ -29,7 +29,7 @@ OpenCalc 的 fork。上游 `https://github.com/Darkempire78/OpenCalc`，GPL-3.0�
   - `D:\android-sdk` — cmdline-tools / platform-tools 37.0.3 / platforms;android-35 / build-tools;35.0.0
   - `D:\ffmpeg` — 9.0.2 full build（`bin\ffmpeg.exe`）
   - `D:\Python313` — 3.13.17
-- 构建缓存：`GRADLE_USER_HOME=D:\gradle-home`（Gradle 8.10.2 wrapper、依赖、`init.d\mirrors.gradle` 镜像配置）；`build`、`.gradle`、`app\build` 直接生成在项目内，不建 junction
+- 构建缓存：`GRADLE_USER_HOME=D:\gradle-home`（Gradle 8.10.2 wrapper、依赖、`init.d\mirrors.gradle` 镜像配置）；常规 `build`、`.gradle`、`app\build` 生成在项目内。**当前环境注意**：OneDrive 给 `app` 目录设了 `Everyone Deny DeleteSubdirectoriesAndFiles`，Gradle 清 `app\build` 会 `AccessDenied`；本轮验证用临时 `buildDir` 绕开（见下），没有擅自改 ACL。
 - 环境变量（用户级）：`JAVA_HOME`、`ANDROID_HOME`、`ANDROID_SDK_ROOT`、`GRADLE_USER_HOME`；用户 Path 前置 `D:\jdk17\bin`、`D:\android-sdk\platform-tools`、`D:\android-sdk\cmdline-tools\latest\bin`、`D:\ffmpeg\bin`、`D:\Python313`、`D:\Python313\Scripts`
 - 常用命令：
 
@@ -38,15 +38,26 @@ OpenCalc 的 fork。上游 `https://github.com/Darkempire78/OpenCalc`，GPL-3.0�
 .\gradlew.bat :app:testDebugUnitTest
 .\gradlew.bat :app:assembleRelease
 adb install -r dist\offline-voice-calc-debug.apk
-python tools\adb\tap_buttons.py
-python tools\adb\collect_latency.py
-powershell tools\adb\analyze_audio.ps1
+python tools\voice\synth_edge.py --force
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\voice\render.ps1
+python tools\voice\check_tokens.py
+python tools\adb\verify_voice.py
+python tools\adb\collect_latency.py   # 延迟埋点补齐后才可用
+powershell tools\adb\analyze_audio.ps1 -Pcm dist\cap\last.pcm
+```
+
+当前 ACL 环境下的构建验证命令（不写回购）：
+
+```powershell
+.\gradlew.bat -I D:\gradle-build\builddir.init.gradle `
+  --project-cache-dir D:\gradle-build\offline-voice-calc\project-cache `
+  :app:testDebugUnitTest :app:assembleDebug --no-daemon
 ```
 
 ## 4. 硬约束
 
-1. **不新增 `INTERNET` 权限**，不引入任何在线 TTS 或云合成。
-2. **token 三处同步 + 自动检查**：新增一个读音，必须同时改 `tools/voice/tokens.tsv`、`tools/voice/render.ps1`、`speech/VoicePack.kt`；改完跑 `python tools\voice\check_tokens.py`，漏一处直接失败。
+1. **运行时零网络**：不新增 `INTERNET` 权限，运行时不调用任何 TTS 引擎、不请求云合成。语音允许在**构建期**用 Edge 神经语音/大模型 TTS 生成，生成结果只以 `res/raw/{v_,vy_,vz_}*.pcm` 进包。
+2. **token 多处同步 + 自动检查**：新增一个读音，必须同时改 `tools/voice/tokens.tsv`、`tools/voice/render.ps1`、`speech/VoicePack.kt`，并用 `synth_edge.py` + `render.ps1` 生成三套 `res/raw`；改完跑 `python tools\voice\check_tokens.py`，漏任何一套都直接失败。
 3. **不在 `updateResultDisplay()` 挂播报**。那是边输入边算的实时预览，挂上去会每按一键读一遍半截结果。
 4. **TalkBack 开启时让位**：检测 `AccessibilityManager.isTouchExplorationEnabled`，自建语音关闭，交给系统 `announceForAccessibility`，否则双重播报。
 5. **录音旁路只在 debug 生效**：`VoiceCapture` 必须由 `BuildConfig.DEBUG` 控制，release 不落盘。
@@ -63,6 +74,9 @@ powershell tools\adb\analyze_audio.ps1
 
 ## 6. 当前状态（2026-12-02）
 
-- 当前状态以 `docs/PLAN.md` §0 为准（2026-12-02 核查）：M0 已完成，分支 `feat/offline-voice`、提交 `0fed793`、`dist\offline-voice-calc-debug.apk` 7.04MB。
-- 未开始：`speech/` 代码、27 段语音包、真机验收。
-- 联网说明：工具链安装经用户授权；构建依赖走 `D:\gradle-home\init.d\mirrors.gradle`（Google Maven 直连 + 阿里云 public），Gradle 发行版走腾讯镜像，均为 M0 实测后选定。
+- 当前状态以 `docs/PLAN.md` §0 为准（2026-12-02 核查）：M0 已完成，分支 `feat/offline-voice`；M1–M3 代码已落地（`speech/` 六个类、`MainActivity` 接线、设置开关、三音色 96 段 PCM、语速三档、音色三选一），JVM 69 项单测与 `assembleDebug` 通过；`dist\offline-voice-calc-debug.apk` 8,657,153 bytes；三音色 96 段版已在真机 PJX110 / Android 16 做自动化验收（87 项全过，TalkBack/飞行/monkey 通过）。
+- 语音包：96 段 `res/raw/{v_,vy_,vz_}*.pcm` 合计 1,345,572 bytes；晓晓 430,082 / 晓伊 414,382 / 云希 501,108；三套均为 Edge `rate=-10%`，段首尾 20ms；`check_tokens.py` 三套一致。
+- 已修缺陷：音色/语速/按键/结果/总开关热切换不生效；`MyPreferences` 五个语音属性已改为实时 getter，设置改完立即生效，无需重建 Activity（2026-12-02 复测）。
+- 未完成：延迟埋点与 `collect_latency.py`、M4 耳机拔出 `ACTION_AUDIO_BECOMING_NOISY` / 15ms 交叉淡化、M5 人工听感与静音/耳机验证、M6 release 交付。
+- 构建注意：OneDrive ACL 阻止项目内 `app\build` 清空，需用 `D:\gradle-build\builddir.init.gradle` 临时 buildDir，或由用户修复 ACL。
+- 联网说明：工具链安装经用户授权；构建依赖走 `D:\gradle-home\init.d\mirrors.gradle`（Google Maven 直连 + 阿里云 public），Gradle 发行版走腾讯镜像，均为 M0 实测后选定；语音构建期走 Edge TTS，不进运行时。

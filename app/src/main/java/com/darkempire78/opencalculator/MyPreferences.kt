@@ -16,6 +16,11 @@ class MyPreferences(context: Context) {
         private const val FORCE_DAY_NIGHT = "darkempire78.opencalculator.FORCE_DAY_NIGHT"
 
         private const val KEY_VIBRATION_STATUS = "darkempire78.opencalculator.KEY_VIBRATION_STATUS"
+        private const val KEY_VOICE_ENABLED = "darkempire78.opencalculator.KEY_VOICE_ENABLED"
+        private const val KEY_VOICE_KEY_ENABLED = "darkempire78.opencalculator.KEY_VOICE_KEY_ENABLED"
+        private const val KEY_VOICE_RESULT_ENABLED = "darkempire78.opencalculator.KEY_VOICE_RESULT_ENABLED"
+        private const val KEY_VOICE_RATE = "darkempire78.opencalculator.KEY_VOICE_RATE"
+        private const val KEY_VOICE_TIMBRE = "darkempire78.opencalculator.KEY_VOICE_TIMBRE"
         private const val KEY_HISTORY = "darkempire78.opencalculator.HISTORY_ELEMENTS"
         private const val KEY_PREVENT_PHONE_FROM_SLEEPING = "darkempire78.opencalculator.PREVENT_PHONE_FROM_SLEEPING"
         private const val KEY_HISTORY_SIZE = "darkempire78.opencalculator.HISTORY_SIZE"
@@ -42,6 +47,22 @@ class MyPreferences(context: Context) {
 
     var vibrationMode = preferences.getBoolean(KEY_VIBRATION_STATUS, true)
         set(value) = preferences.edit().putBoolean(KEY_VIBRATION_STATUS, value).apply()
+
+    var voiceEnabled: Boolean
+        get() = preferences.getBoolean(KEY_VOICE_ENABLED, true)
+        set(value) = preferences.edit().putBoolean(KEY_VOICE_ENABLED, value).apply()
+    var keyVoiceEnabled: Boolean
+        get() = preferences.getBoolean(KEY_VOICE_KEY_ENABLED, true)
+        set(value) = preferences.edit().putBoolean(KEY_VOICE_KEY_ENABLED, value).apply()
+    var resultVoiceEnabled: Boolean
+        get() = preferences.getBoolean(KEY_VOICE_RESULT_ENABLED, true)
+        set(value) = preferences.edit().putBoolean(KEY_VOICE_RESULT_ENABLED, value).apply()
+    var voiceRate: Int
+        get() = readIntLike(KEY_VOICE_RATE, 1)
+        set(value) = preferences.edit().putString(KEY_VOICE_RATE, value.toString()).apply()
+    var voiceTimbre: String
+        get() = preferences.getString(KEY_VOICE_TIMBRE, "xiaoxiao") ?: "xiaoxiao"
+        set(value) = preferences.edit().putString(KEY_VOICE_TIMBRE, value).apply()
     private val currentScientificModeTypes= MyPreferenceMigrator.migrateScientificMode(preferences, KEY_SCIENTIFIC_MODE_ENABLED_BY_DEFAULT)
     var scientificMode = preferences.getInt(KEY_SCIENTIFIC_MODE_ENABLED_BY_DEFAULT, currentScientificModeTypes)
         set(value) = preferences.edit().putInt(KEY_SCIENTIFIC_MODE_ENABLED_BY_DEFAULT, value).apply()
@@ -79,8 +100,14 @@ class MyPreferences(context: Context) {
         set(value) = preferences.edit().putBoolean(KEY_SHOW_ON_LOCK_SCREEN, value).apply()
 
 
-    fun getHistory(): MutableList<History> {
-        val gson = Gson()
+    private fun readIntLike(key: String, default: Int): Int =
+        when (val raw = preferences.all[key]) {
+            is Int -> raw
+            is String -> raw.toIntOrNull() ?: default
+            else -> default
+        }
+
+    fun getHistory(): MutableList<History> {        val gson = Gson()
 
         val historyJson = preferences.getString(KEY_HISTORY, null)
 

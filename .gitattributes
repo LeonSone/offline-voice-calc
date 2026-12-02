@@ -1,0 +1,13 @@
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+gradlew text eol=lf
+
+*.pcm binary
+*.wav binary
+*.mp3 binary
+*.apk binary
+*.aab binary
+*.png binary
+*.jpg binary

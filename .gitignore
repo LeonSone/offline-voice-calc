@@ -16,11 +16,31 @@ Thumbs.db
 *.iml
 .idea
 .gradle
+.kotlin
 /build
 app/build/
 /captures
 /cap/
 *.tar
+
+# Generated voice intermediates
+tools/voice/build/
+
+# Packet captures
+dist/cap/
+dist/*.png
+dist/*.xml
+dist/*.wav
+dist/*.pcm
+
+# Local logs and profiles
+*.log
+*.hprof
+
+# Signing material
+*.jks
+*.keystore
+keystore.properties
 
 # NDK
 obj/

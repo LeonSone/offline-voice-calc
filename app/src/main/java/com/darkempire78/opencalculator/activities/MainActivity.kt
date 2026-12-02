@@ -50,6 +50,8 @@ import com.darkempire78.opencalculator.databinding.ActivityMainBinding
 import com.darkempire78.opencalculator.dialogs.DonationDialog
 import com.darkempire78.opencalculator.history.History
 import com.darkempire78.opencalculator.history.HistoryAdapter
+import com.darkempire78.opencalculator.speech.VoiceController
+import com.darkempire78.opencalculator.speech.VoiceKeyMap
 import com.darkempire78.opencalculator.util.ScientificMode
 import com.darkempire78.opencalculator.util.ScientificModeTypes
 import com.sothree.slidinguppanel.PanelSlideListener
@@ -93,6 +95,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var historyAdapter: HistoryAdapter
     private lateinit var historyLayoutMgr: LinearLayoutManager
+    private lateinit var voice: VoiceController
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -121,6 +124,8 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(view)
 
+        voice = VoiceController(this, binding.resultDisplay)
+
         // Disable the keyboard on display EditText
         binding.input.showSoftInputOnFocus = false
 
@@ -129,6 +134,7 @@ class MainActivity : AppCompatActivity() {
             binding.input.setText("")
             binding.resultDisplay.text = ""
             isStillTheSameCalculation_autoSaveCalculationWithoutEqualOption = false
+            voice.onKey(listOf("clr"))
             true
         }
 
@@ -441,6 +447,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun keyFeedback(view: View, value: String? = null) {
+        keyVibration(view)
+        voice.onKey(VoiceKeyMap.tokensFor(view.id, value))
+    }
+
     private fun setErrorColor(errorStatus: Boolean) {
         // Only run if the color needs to be updated
         runOnUiThread {
@@ -496,8 +507,8 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch(Dispatchers.Default) {
             withContext(Dispatchers.Main) {
-                // Vibrate when key pressed
-                keyVibration(view)
+                // Haptic + voice when key pressed
+                keyFeedback(view, value)
             }
 
             val formerValue = binding.input.text.toString()
@@ -781,7 +792,7 @@ class MainActivity : AppCompatActivity() {
             ) { // Minus symbol is an override
                 // If previous character is a symbol, replace it
                 if (previousChar.matches("[+\\-÷×^]".toRegex())) {
-                    keyVibration(view)
+                    keyFeedback(view, currentSymbol)
 
                     val leftString = binding.input.text.subSequence(0, cursorPosition - 1).toString()
                     val rightString = binding.input.text.subSequence(cursorPosition, textLength).toString()
@@ -807,7 +818,7 @@ class MainActivity : AppCompatActivity() {
                 else if (nextChar.matches("[+\\-÷×^%!]".toRegex())
                     && currentSymbol != "%"
                 ) { // Make sure that percent symbol doesn't replace succeeding symbols
-                    keyVibration(view)
+                    keyFeedback(view, currentSymbol)
 
                     val leftString = binding.input.text.subSequence(0, cursorPosition).toString()
                     val rightString = binding.input.text.subSequence(cursorPosition + 1, textLength).toString()
@@ -820,11 +831,11 @@ class MainActivity : AppCompatActivity() {
                 // Otherwise just update the display
                 else if (cursorPosition > 0 || nextChar != "0" && currentSymbol == "-") {
                     updateDisplay(view, currentSymbol)
-                } else keyVibration(view)
-            } else keyVibration(view)
+                } else keyFeedback(view, currentSymbol)
+            } else keyFeedback(view, currentSymbol)
         } else { // Allow minus symbol, even if the input is empty
             if (currentSymbol == "-") updateDisplay(view, currentSymbol)
-            else keyVibration(view)
+            else keyFeedback(view, currentSymbol)
         }
     }
 
@@ -999,7 +1010,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun clearButton(view: View) {
-        keyVibration(view)
+        keyFeedback(view)
         binding.input.setText("")
         binding.resultDisplay.text = ""
         isStillTheSameCalculation_autoSaveCalculationWithoutEqualOption = false
@@ -1064,6 +1075,8 @@ class MainActivity : AppCompatActivity() {
                         // Clear resultDisplay
                         binding.resultDisplay.text = ""
                     }
+
+                    voice.onResult(formattedResult)
 
                     if (calculation != formattedResult) {
                         val history = MyPreferences(this@MainActivity).getHistory()
@@ -1140,6 +1153,7 @@ class MainActivity : AppCompatActivity() {
                             isEqualLastAction =
                                 true // Do not clear the calculation (if you click into a number) if there is an error
                         }
+                        voice.onError()
                     }
                 }
 
@@ -1190,7 +1204,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun backspaceButton(view: View) {
-        keyVibration(view)
+        keyFeedback(view)
 
         var cursorPosition = binding.input.selectionStart
         val textLength = binding.input.text.length
@@ -1384,6 +1398,16 @@ class MainActivity : AppCompatActivity() {
         val canShowOnLockScreen = MyPreferences(this).showOnLockScreen
         handleOnLockScreenAppStatus(canShowOnLockScreen)
 }
+
+    override fun onPause() {
+        voice.stop()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        voice.release()
+        super.onDestroy()
+    }
 
     fun checkEmptyHistoryForNoHistoryLabel() {
         if (historyAdapter.itemCount==0) {

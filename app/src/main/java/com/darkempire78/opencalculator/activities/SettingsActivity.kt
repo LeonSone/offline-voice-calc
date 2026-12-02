@@ -14,12 +14,14 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.darkempire78.opencalculator.MyPreferences
 import com.darkempire78.opencalculator.R
 import com.darkempire78.opencalculator.Themes
 import com.darkempire78.opencalculator.calculator.parser.NumberingSystem
+import com.darkempire78.opencalculator.speech.VoicePack
 import com.darkempire78.opencalculator.util.ScientificMode
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.Locale
@@ -76,6 +78,13 @@ class SettingsActivity : AppCompatActivity() {
     class SettingsFragment : PreferenceFragmentCompat() {
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             setPreferencesFromResource(R.xml.root_preferences, rootKey)
+
+        // 切换音色时立即预加载，避免第一次按键时才读 32 个 raw 造成卡顿
+        findPreference<ListPreference>("darkempire78.opencalculator.KEY_VOICE_TIMBRE")
+            ?.setOnPreferenceChangeListener { _, newValue ->
+                (newValue as? String)?.let { VoicePack.preload(requireContext(), it) }
+                true
+            }
 
             val appLanguagePreference = findPreference<Preference>("darkempire78.opencalculator.APP_LANGUAGE")
 

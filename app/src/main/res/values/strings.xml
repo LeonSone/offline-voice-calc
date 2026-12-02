@@ -81,6 +81,7 @@
 
     <!-- Settings menu -->
     <string name="settings_category_general">GENERAL</string>
+    <string name="settings_category_voice">VOICE</string>
     <string name="settings_category_formatting">FORMATTING</string>
     <string name="settings_category_history">HISTORY</string>
     <string name="settings_category_advanced">ADVANCED</string>
@@ -91,6 +92,21 @@
 
     <string name="settings_general_vibration">Vibration</string>
     <string name="settings_general_vibration_desc">Vibrate when a button is pressed</string>
+
+    <string name="settings_general_voice">Voice feedback</string>
+    <string name="settings_general_voice_desc">Speak keys and results, fully offline</string>
+    <string name="settings_general_voice_key">Key speech</string>
+    <string name="settings_general_voice_key_desc">Speak each key press</string>
+    <string name="settings_general_voice_result">Result speech</string>
+    <string name="settings_general_voice_result_desc">Speak the calculation result after equals</string>
+    <string name="settings_general_voice_rate">Speech rate</string>
+    <string name="settings_general_voice_timbre">Voice timbre</string>
+    <string name="voice_rate_slow">Slow</string>
+    <string name="voice_rate_normal">Normal</string>
+    <string name="voice_rate_fast">Fast</string>
+    <string name="voice_timbre_xiaoxiao">Xiaoxiao (warm female)</string>
+    <string name="voice_timbre_xiaoyi">Xiaoyi (bright female)</string>
+    <string name="voice_timbre_yunxi">Yunxi (young male)</string>
 
     <string name="settings_general_radians">Radians</string>
     <string name="settings_general_radians_desc">Use radians instead of degrees by default</string>

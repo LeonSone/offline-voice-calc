@@ -19,11 +19,27 @@
     <string name="menu_settings">设置</string>
     <string name="value_too_large">数值过大</string>
     <string name="settings_category_general">通用</string>
+    <string name="settings_category_voice">语音</string>
     <string name="settings_category_history">历史记录</string>
     <string name="settings_advanced_prevent_sleep_desc">应用使用时，阻止屏幕关闭</string>
     <string name="settings_general_vibration_desc">按下按钮时震动</string>
     <string name="settings_history_size">保存历史记录个数</string>
     <string name="settings_general_vibration">震动</string>
+
+    <string name="settings_general_voice">语音播报</string>
+    <string name="settings_general_voice_desc">离线朗读按键与结果</string>
+    <string name="settings_general_voice_key">按键播报</string>
+    <string name="settings_general_voice_key_desc">按下按键时朗读</string>
+    <string name="settings_general_voice_result">结果播报</string>
+    <string name="settings_general_voice_result_desc">按下等号后朗读计算结果</string>
+    <string name="settings_general_voice_rate">语速</string>
+    <string name="settings_general_voice_timbre">音色</string>
+    <string name="voice_rate_slow">慢</string>
+    <string name="voice_rate_normal">标准</string>
+    <string name="voice_rate_fast">快</string>
+    <string name="voice_timbre_xiaoxiao">晓晓（温柔女声）</string>
+    <string name="voice_timbre_xiaoyi">晓伊（清亮女声）</string>
+    <string name="voice_timbre_yunxi">云希（青年男声）</string>
     <string name="settings_advanced_prevent_sleep">阻止系统休眠</string>
     <string name="settings_general_radians">弧度</string>
     <string name="settings_general_radians_desc">默认使用弧度而不是角度</string>

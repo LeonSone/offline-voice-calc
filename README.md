@@ -1,124 +1,174 @@
 <div align="center">
 
-<img width="200" src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png" alt="OpenCalc" align="center">
+<img width="180" src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png" alt="OpenCalc Voice">
 
-# OpenCalc
+# OpenCalc Voice
 
-### A simple and beautiful calculator for Android.
-#### Downloaded more than 300 000 times.
+### 纯离线的按键与结果语音计算器
 
-<a href="https://github.com/Darkempire78/OpenCalc/releases/latest">
-      <img alt="Latest release" src="https://img.shields.io/github/v/release/Darkempire78/OpenCalc.svg?logo=github&style=for-the-badge">
-</a>
-<a href="https://shields.rbtlog.dev/com.darkempire78.opencalculator">
-      <img alt="RB Status" src="https://shields.rbtlog.dev/simple/com.darkempire78.opencalculator?style=for-the-badge">
-</a>
-<a href="https://github.com/Darkempire78/OpenCalc/releases">
-      <img alt="Releases" src="https://img.shields.io/github/downloads/Darkempire78/OpenCalc/total?color=blue&label=downloads&style=for-the-badge">
-</a>
-<a href="LICENSE">
-      <img alt="License: GPL v3" src="https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge">
-</a>
-<a href="https://discord.com/invite/sPvJmY7mcV">
-      <img alt="Discord" src="https://img.shields.io/discord/831524351311609907?color=%237289DA&label=DISCORD&style=for-the-badge">
-</a>
+![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)
+![Android](https://img.shields.io/badge/Android-5.0%2B-3ddc84?style=flat-square)
+![Runtime](https://img.shields.io/badge/runtime-100%25%20offline-orange?style=flat-square)
+![No INTERNET](https://img.shields.io/badge/permission-no%20INTERNET-lightgrey?style=flat-square)
 
-<br>
+</div>
 
-<a href="https://play.google.com/store/apps/details?id=com.darkempire78.opencalculator">
-      <img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80">
-</a>
-<a href="https://f-droid.org/en/packages/com.darkempire78.opencalculator">
-      <img alt="Get it on F-Droid" src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="80">
-</a>
-<a href="https://apt.izzysoft.de/packages/com.darkempire78.opencalculator">
-      <img alt="Get it on IzzyOnDroid" src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" height="80">
-</a>
-<a href="https://github.com/Darkempire78/OpenCalc/releases/latest">
-      <img alt="Get it on GitHub" src="https://raw.githubusercontent.com/deckerst/common/main/assets/get-it-on-github.png" height="80">
-</a>
+**OpenCalc Voice** 是 [OpenCalc](https://github.com/Darkempire78/OpenCalc) 的 Android fork。计算内核、主题、历史记录、科学模式全部沿用上游；唯一增量是**运行时完全离线的中文语音播报**：按按键读键名，按等号读结果。
 
-<br>
+不接系统 TTS，不调用云合成，不发任何网络请求，APK 不申请 `INTERNET` 权限。
 
-<div align="left">
+> 本项目不是 OpenCalc 官方版本。上游版权与 GPL-3.0 许可见 [LICENSE](LICENSE)。
 
-## 📖 Features
+## 截图
 
-* Lightweight (APK ~2MB)
-* No unnecessary permissions
-* Dark, Light, Amoled and Material You theme
-* Scientific mode
-* History
-* Portrait and landscape orientation
-* Quick settings tile
-* Available on locked screen
-* More...
+| 计算器 | 结果播报 | 语音设置 |
+|---|---|---|
+| <img src="docs/images/main.jpg" width="220" alt="计算器主界面"> | <img src="docs/images/result.jpg" width="220" alt="结果 15"> | <img src="docs/images/voice-settings.jpg" width="220" alt="语音设置"> |
 
-## ⚠️ Requirements
+## 功能
 
-* Android 5.0+
+- **默认键盘播报**：数字、`.`、`+` `−` `×` `÷`、`%`、左右括号、`AC`、退格、等号。
+- **结果播报**：整数按中文自然数读（`15` → “十五”，`1234` → “一千二百三十四”），小数逐位读（`3.14` → “三点一四”）。
+- **三音色**：晓晓（默认）、晓伊、云希；三套预录 PCM，切换即时生效。
+- **三档语速**：慢 `0.85×`、标准 `1.0×`、快 `1.15×`；播放侧变速，不改音高、不重录资源。
+- **三个开关**：语音总开关、按键播报、结果播报；改完立即生效，重启后保持。
+- **错误与长结果**：`1÷0` 读“无法计算”；超过 15 位的整数或大指数读“结果过长”，不逐位念几十秒。
+- **TalkBack 让位**：检测到触摸探索开启时关闭自建语音，交给系统朗读，避免双重播报。
+- **飞行模式可用**：所有音频来自 APK 内置资源，断网不影响功能。
 
-## 📷 Screenshots
+科学模式里的 `sin/cos/tan/ln/log/√/x²/π/e/INV` 等扩展键目前只振动、不播报，属于 v1 的明确边界。
 
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Light Theme 1.png" width="15%"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Light Theme 2.png" width="15%"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Dark Theme 1.png" width="15%"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Dark Theme 2.png" width="15%"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Amoled Theme 1.png" width="15%"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Amoled Theme 2.png" width="15%"/>
+## 语音如何工作
 
-## ☕ Support
+| 阶段 | 做法 |
+|---|---|
+| 构建期 | `tools/voice/synth_edge.py` 调 Edge 神经语音逐条合成，`render.ps1` 裁静音、归一响度、补 20 ms 首尾，输出 16 kHz / 16-bit / mono PCM |
+| 运行期 | `VoicePack` 从 `res/raw` 读 PCM；`ClipSpeaker` 用单个 `AudioTrack`（`MODE_STREAM`）+ 单播放线程 + `generation` 计数器拼接与打断 |
+| 网络 | APK 不含 `INTERNET` 权限；运行时不调用任何 TTS 引擎或云服务 |
 
-Support OpenCalc development by donating money. Thank you very much for your help! ❤️
+内置三套语音共 **96 段 PCM（1,345,572 bytes）**：晓晓 430,082 B / 晓伊 414,382 B / 云希 501,108 B，各 32 段。
 
-[<img src="https://img.shields.io/badge/sponsor-30363D?style=for-the-badge&logo=GitHub-Sponsors&logoColor=#EA4AAA"
-alt="Sponsor the project on GitHub"
-height="40">](https://github.com/sponsors/Darkempire78) [<img src="https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white"
-alt="Donate with PayPal"
-height="40">](https://paypal.me/ImDarkempire) [<img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black"
-alt="Donate with buymeacoffee"
-height="40">](https://www.buymeacoffee.com/darkempire78)
+## 读数规则
 
-## 💬 Discord
+| 输入/结果 | 播报 |
+|---|---|
+| `15` | 十五 |
+| `1234` | 一千二百三十四 |
+| `3.14` | 三点一四 |
+| `-7` | 负七 |
+| `1.2E+10` | 一点二乘以十的十次方 |
+| `1.2E-10` | 一点二乘以十的负十次方 |
+| 超过 15 位的整数 | 结果过长 |
+| `1÷0` | 无法计算 |
 
-Join the Discord server!
+语音层只消费界面已经格式化好的 `formattedResult` 字符串，不参与表达式求值。
 
-[![](https://i.imgur.com/UfyvtOL.png)](https://discord.gg/sPvJmY7mcV)
+## 构建
 
-## 🔨 Contributing
+要求：
 
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
+- JDK 17
+- Android SDK Platform 35、Build Tools 35.0.0
+- Gradle Wrapper 8.10.2（仓库自带，首次构建自动下载）
+- Android Studio 或命令行 SDK 均可
 
-Please make sure to update tests as appropriate.
+```bash
+git clone https://github.com/LeonSone/offline-voice-calc.git
+cd offline-voice-calc
+./gradlew :app:testDebugUnitTest :app:assembleDebug
+```
 
-## 🌎 Translations
+Windows：
 
-You can help translate OpenCalc on [Hosted Weblate](https://hosted.weblate.org/engage/opencalc/).
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
+```
 
-<h3>Translation status</h3>
-<br>
-<a href="https://hosted.weblate.org/engage/opencalc/">
-      <img src="https://hosted.weblate.org/widget/opencalc/horizontal-auto.svg" alt="Translation status" />
-</a>
+产物在 `app/build/outputs/apk/debug/app-debug.apk`。debug 包名比 release 多一个 `.debug` 后缀，可与官方 OpenCalc 共存。
 
-## 📜 License
+release 构建目前沿用上游的 debug 签名配置，仅用于开发验证；正式分发前需要自建 keystore。
 
-This project is licensed under [GPLv3](/LICENSE)
+## 安装与使用
 
-## ❔ Most Asked Questions
+```bash
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
 
-### Why OpenCalc has it's own algebra system and doesn't use already existing algebra system like mXparser?
+打开应用 → 右上角菜单 → 设置 → 语音，可调总开关、按键/结果播报、语速和音色。默认三音色为晓晓、语速标准。
 
-OpenCalc doesn't use mXparser anymore since the v2.0.0 for two main reasons:
+## 重新生成语音包
 
-1. reason is that it allows much more freedom and flexibility. mXparser has many known problems, either with accuracy or with features not present. Creating your own implementation allows you to control everything.
-2. reason is that it's lighter to use your own implementation (mXparser has around 3 times bigger size than OpenCalc).
+```bash
+pip install edge-tts
+python tools/voice/synth_edge.py --voice zh-CN-XiaoxiaoNeural --rate "-10%" --out-dir tools/voice/build/edge --force
+python tools/voice/check_tokens.py
+```
 
+Windows 上用仓库脚本渲染 PCM（需要 ffmpeg）：
 
-## 🫶 Contributors
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\voice\render.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\voice\render.ps1 -InDir tools\voice\build\edge_yi -Variant vy_
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\voice\render.ps1 -InDir tools\voice\build\edge_yun -Variant vz_
+python tools\voice\check_tokens.py
+```
 
-<a href="https://github.com/Darkempire78/OpenCalc/graphs/contributors">
-  <img alt="List of contributors to this repository" src="https://contrib.rocks/image?repo=Darkempire78/OpenCalc" />
-</a>
+`render.ps1` 默认使用 `D:\ffmpeg\bin\ffmpeg.exe`，其他环境用 `-Ffmpeg` 指定路径。完整的三音色命令、token 表和来源说明见 [docs/VOICE-PACK.md](docs/VOICE-PACK.md) 与 [tools/voice/SOURCE.md](tools/voice/SOURCE.md)。
+
+Edge TTS 只在构建期使用；仓库不包含声库、模型权重或提取工具。公开再分发前请自行复核语音输出内容的使用条款。
+
+## 测试与验收
+
+```bash
+# JVM 单测：token 化、负数、小数、科学计数法
+./gradlew :app:testDebugUnitTest
+
+# 三套 token / 脚本 / 资源一致性
+python tools/voice/check_tokens.py
+
+# 真机自动化：按键与结果逐字节比对、音色、语速、开关、打断、持久化
+python tools/adb/verify_voice.py
+```
+
+真机脚本依赖 debug 包的录音旁路 `files/voice_capture/last.pcm`，需要先安装 debug APK 并连接设备。脚本目前按 vivo PJX110 / 1264×2780 的菜单与滑动坐标调过，其他分辨率需要改 `open_settings()` 和 `scroll_to_voice()` 里的坐标。
+
+音频拼接质量可用 ffmpeg 判定段间空洞与峰值：
+
+```powershell
+powershell tools\adb\analyze_audio.ps1 -Pcm dist\cap\last.pcm
+```
+
+完整验收项、阈值和记录见 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)。
+
+## 目录
+
+| 路径 | 内容 |
+|---|---|
+| `app/src/main/java/.../speech/` | 语音层：`VoicePack`、`ClipSpeaker`、`NumberSpeech`、`VoiceKeyMap`、`VoiceController`、`VoiceCapture` |
+| `app/src/main/java/.../calculator/` | 上游计算内核，未改动 |
+| `app/src/main/res/raw/` | 三套预录 PCM（`v_` 晓晓 / `vy_` 晓伊 / `vz_` 云希） |
+| `tools/voice/` | token 表、Edge/SAPI 合成、PCM 渲染、一致性检查 |
+| `tools/adb/` | 真机验收与音频分析脚本 |
+| `docs/` | 计划、语音包说明、验收清单、迁移记录 |
+| `dist/` | 本地构建产物，已 gitignore |
+
+## 当前状态
+
+- 计算、主题、历史记录、科学模式沿用 OpenCalc `main @ 0584d61`（3.2.1 / 54）。
+- 语音层 M1–M3 已完成；PJX110 / Android 16 真机自动化验收 **87/87 通过**。
+- 待完成：出声延迟埋点、耳机插拔与 15 ms 交叉淡化、静音模式人工听感、release 交付。
+- 详细里程碑与已知边界见 [docs/PLAN.md](docs/PLAN.md)。
+
+## 许可与致谢
+
+- 本项目继承上游 [OpenCalc](https://github.com/Darkempire78/OpenCalc) 的 **GPL-3.0** 许可，修改部分同样以 GPL-3.0 发布。
+- 计算内核、界面、主题、历史记录来自 OpenCalc，版权归 Darkempire78 及上游贡献者。
+- 语音 PCM 由 Edge 神经语音在构建期合成；来源与再分发提示见 [tools/voice/SOURCE.md](tools/voice/SOURCE.md)。
+
+---
+
+<div align="center">
+
+如果这个 fork 对你有帮助，欢迎给上游 OpenCalc 点一个 Star。
 
 </div>
