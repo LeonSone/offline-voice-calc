@@ -2,7 +2,7 @@
 
 > 验收不靠"感觉能响"，按下面的表和命令逐项打勾，结果写进第 8 节记录表。
 >
-> 2026-12-02 晚（PJX110 / Android 16）已把三音色 96 段 + 语速三档版装机做自动化验收：`tools/adb/verify_voice.py` 87 项全过（69 项按键/结果字节比对 + 音色 + 语速 + 6 项开关 + 持久化 + 打断），拼接、TalkBack、飞行模式、monkey 300 均过。**音色/语速/三个播报开关热切换已修复（`MyPreferences` 改实时 getter），无需重建 Activity**。延迟（埋点未加）、耳机、release 仍未测。详见 §8 最后一行。
+> 2026-12-02 晚（Android 16 真机）已把三音色 96 段 + 语速三档版装机做自动化验收：`tools/adb/verify_voice.py` 87 项全过（69 项按键/结果字节比对 + 音色 + 语速 + 6 项开关 + 持久化 + 打断），拼接、TalkBack、飞行模式、monkey 300 均过。**音色/语速/三个播报开关热切换已修复（`MyPreferences` 改实时 getter），无需重建 Activity**。延迟（埋点未加）、耳机、release 仍未测。详见 §8 最后一行。
 
 ## 1. 功能验收
 
@@ -125,7 +125,7 @@ adb shell settings put secure accessibility_enabled 0
 adb shell monkey -p com.darkempire78.opencalculator.debug --throttle 80 -v 300
 ```
 
-300 次随机事件无 `FATAL EXCEPTION`、无 ANR。2026-12-02 实测 PJX110 / Android 16：300 events 注入完成，logcat 无崩溃、无 ANR。
+300 次随机事件无 `FATAL EXCEPTION`、无 ANR。2026-12-02 实测 Android 16 真机：300 events 注入完成，logcat 无崩溃、无 ANR。
 
 ## 6. 人工听感
 
@@ -148,10 +148,10 @@ adb shell monkey -p com.darkempire78.opencalculator.debug --throttle 80 -v 300
 
 | 日期 | 机型 / Android 版本 | 构建号 | 通过项 | 未通过项 | 备注 |
 |---|---|---|---|---|---|
-| 2026-12-02 | PJX110 / Android 16 | debug 7,638,317（旧 SAPI 27 段） | `1` 单键音频 = `v_d1`；`12+3=15` 结果音频 = `v_eq+v_d1+v_d5`（39,480 bytes）；`1÷0` 结果音频 = `v_err`；长按退格 = `v_clr`；按键开关热关生效、重启后状态保持；APK 27 个 PCM / 无 `INTERNET` | 全键盘、延迟、TalkBack、耳机、飞行模式、release 未测 | 历史记录，音频用 `VoiceCapture.last.pcm` 字节比对，未做人工听感 |
-| 2026-12-02 | PJX110 / Android 16 | debug 8,650,186（晓晓 -20% 32 段） | `12+3=15` 读“十五”；`1234` 读自然数；`1÷0` 读无法计算；长按清空读“清空”；按键开关持久化；32 PCM / 无 `INTERNET` | 三音色、语速、全键盘、延迟、TalkBack、耳机、飞行模式、release 未测 | 历史记录 |
+| 2026-12-02 | Android 16 真机 | debug 7,638,317（旧 SAPI 27 段） | `1` 单键音频 = `v_d1`；`12+3=15` 结果音频 = `v_eq+v_d1+v_d5`（39,480 bytes）；`1÷0` 结果音频 = `v_err`；长按退格 = `v_clr`；按键开关热关生效、重启后状态保持；APK 27 个 PCM / 无 `INTERNET` | 全键盘、延迟、TalkBack、耳机、飞行模式、release 未测 | 历史记录，音频用 `VoiceCapture.last.pcm` 字节比对，未做人工听感 |
+| 2026-12-02 | Android 16 真机 | debug 8,650,186（晓晓 -20% 32 段） | `12+3=15` 读“十五”；`1234` 读自然数；`1÷0` 读无法计算；长按清空读“清空”；按键开关持久化；32 PCM / 无 `INTERNET` | 三音色、语速、全键盘、延迟、TalkBack、耳机、飞行模式、release 未测 | 历史记录 |
 | 2026-12-02 | 构建产物静态核对（未装机） | debug 8,705,368（三音色 96 段） | 96 个 PCM（`v_`/`vy_`/`vz_` 各 32）；`check_tokens.py` 三套一致；APK 无 `INTERNET`；JVM 69 项通过 | 三音色/语速真机试听、全键盘、延迟、TalkBack、耳机、飞行模式、release 未测 | 本轮设备未连接，仅做构建与静态核对 |
-| 2026-12-02 | PJX110 / Android 16 | debug 8,705,368（三音色 96 段） | 语音层 69 项字节比对全过（18 主键 + 括号左右 + 长按清空 + 15/1234/3.14/−7/1÷0/长结果）；`1234` 结果 3,417.5ms 与 token 累计一致、段间空洞最大 67.6ms、峰值 −1.59dBFS；连按 20 次只留 1 段；音色三套重启后分别命中 `vy_`/`vz_`/`v_`；重启后慢 3,354ms / 快 2,550ms（基准 2,839ms）；TalkBack 开启后点键能输入但无 `voice_capture`；飞行模式可用；monkey 300 无崩溃/ANR | 音色、语速、按键/结果开关**热切换不生效**（prefs 已变，运行中的 `VoiceController` 仍用旧值；`MyPreferences` 的 `var = get...` 是构造时快照），需重建 Activity；延迟埋点未加、耳机、release、静音模式未测 | 自动化 `python tools\adb\verify_voice.py`；样片 `dist\cap\verify_1234_std.pcm` |
-| 2026-12-02 | PJX110 / Android 16 | debug 8,705,368（三音色 96 段） | `--quick` 71/71 通过（18 主键 + 括号 + 长按清空 + 5 条结果流 + 长结果 + 恢复校验） | — | 修正脚本：基线配置后强制重启，规避设置构造时缓存；结束恢复晓伊+慢 |
-| 2026-12-02 | PJX110 / Android 16 | debug 8,657,153（修复设置热切换） | 87/87 全过；语速热切换 慢 4,069 / 标准 3,519 / 快 3,115ms；音色热切换三套逐字节命中；6 项开关（按键/结果/总开关关闭后均无抓包、开启恢复）；持久化、连按打断、恢复原设置均过 | — | `MyPreferences` 五个语音属性改为实时 getter；重建安装；脚本新增 6 项开关测试 |
-| 2026-12-02 | PJX110 / Android 16 | debug 8,743,565（修复 `err`/`long` 渲染截断） | `--quick` 71/71 全过；`1÷0` 命中 `v_err` 28,750 B（0.898s）；长结果命中 `eq+long` 48,536 B（`long` 1.015s）；其余按键/结果/恢复设置全过 | — | 根因：`silenceremove stop_periods=1` 在句中第一个停顿处截断；改为首尾各裁一次并保留句中停顿，三套重渲染 |
+| 2026-12-02 | Android 16 真机 | debug 8,705,368（三音色 96 段） | 语音层 69 项字节比对全过（18 主键 + 括号左右 + 长按清空 + 15/1234/3.14/−7/1÷0/长结果）；`1234` 结果 3,417.5ms 与 token 累计一致、段间空洞最大 67.6ms、峰值 −1.59dBFS；连按 20 次只留 1 段；音色三套重启后分别命中 `vy_`/`vz_`/`v_`；重启后慢 3,354ms / 快 2,550ms（基准 2,839ms）；TalkBack 开启后点键能输入但无 `voice_capture`；飞行模式可用；monkey 300 无崩溃/ANR | 音色、语速、按键/结果开关**热切换不生效**（prefs 已变，运行中的 `VoiceController` 仍用旧值；`MyPreferences` 的 `var = get...` 是构造时快照），需重建 Activity；延迟埋点未加、耳机、release、静音模式未测 | 自动化 `python tools\adb\verify_voice.py`；样片 `dist\cap\verify_1234_std.pcm` |
+| 2026-12-02 | Android 16 真机 | debug 8,705,368（三音色 96 段） | `--quick` 71/71 通过（18 主键 + 括号 + 长按清空 + 5 条结果流 + 长结果 + 恢复校验） | — | 修正脚本：基线配置后强制重启，规避设置构造时缓存；结束恢复晓伊+慢 |
+| 2026-12-02 | Android 16 真机 | debug 8,657,153（修复设置热切换） | 87/87 全过；语速热切换 慢 4,069 / 标准 3,519 / 快 3,115ms；音色热切换三套逐字节命中；6 项开关（按键/结果/总开关关闭后均无抓包、开启恢复）；持久化、连按打断、恢复原设置均过 | — | `MyPreferences` 五个语音属性改为实时 getter；重建安装；脚本新增 6 项开关测试 |
+| 2026-12-02 | Android 16 真机 | debug 8,743,565（修复 `err`/`long` 渲染截断） | `--quick` 71/71 全过；`1÷0` 命中 `v_err` 28,750 B（0.898s）；长结果命中 `eq+long` 48,536 B（`long` 1.015s）；其余按键/结果/恢复设置全过 | — | 根因：`silenceremove stop_periods=1` 在句中第一个停顿处截断；改为首尾各裁一次并保留句中停顿，三套重渲染 |

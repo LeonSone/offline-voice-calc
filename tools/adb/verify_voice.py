@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""PJX110 真机语音验收驱动（debug 包）。
+"""Android 真机语音验收驱动（debug 包）。
 
 原理：uiautomator dump 取按钮坐标 -> adb input tap -> 从
 files/voice_capture/last.pcm 取回 VoiceCapture 旁路 -> 与 res/raw 对应
@@ -12,7 +12,7 @@ PCM 逐字节比对。比对通过即说明该键确实触发了正确的片段�
     python tools\\adb\\verify_voice.py --skip-speed --skip-timbre
 
 前提：debug 包已安装、应用在前台或可被 am start 拉起、屏幕解锁。
-坐标按 PJX110（1264x2780 / density 560）实测校准，换机型需重新取。
+坐标按测试机（1264x2780 / density 560）实测校准，换机型需重新取。
 """
 from __future__ import annotations
 
@@ -267,7 +267,7 @@ def open_settings() -> ET.Element:
         raise RuntimeError("找不到菜单按钮")
     tap_xy(*center(menu))
     time.sleep(0.6)
-    # PJX110 弹出菜单第二行“设置”，像素位置见 dist/cap/menu_now2.png 分析
+    # 测试机弹出菜单第二行“设置”，像素位置见 dist/cap/menu_now2.png 分析
     tap_xy(795, 535)
     time.sleep(0.9)
     tree = dump_ui()

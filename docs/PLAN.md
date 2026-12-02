@@ -16,7 +16,7 @@
 | 语音代码 | M1–M3 已落地：`speech/` 六个类、`MainActivity` 接线、设置开关、三音色 96 段资源、语速三档、音色三选一 | 源码、`git status` |
 | 语音资源 | 96 个 PCM（`v_`/`vy_`/`vz_` 各 32 段），合计 **1,388,892 bytes**；晓晓 483,030 / 晓伊 409,326 / 云希 496,536；`err` 0.898s、`long` 1.015s（修复渲染截断后） | `tokens.tsv`、`res/raw`、APK 内资源核对 |
 | 工具脚本 | `tokens.tsv`、`synth_edge.py`、`synth_sapi.ps1`、`render.ps1`、`check_tokens.py` 已建，`check_tokens.py` 已扩到三音色；`tools/adb/` 已有 `verify_voice.py`（按键/结果字节比对、音色/语速/开关/打断/持久化）与 `analyze_audio.ps1`（空洞/峰值判定），`collect_latency.py` 待埋点后补 | `tools/voice`、`tools/adb` |
-| 真机 | PJX110 / Android 16 三音色版已装机自动化验收：87 项全过（按键/结果/音色/语速/开关/持久化/打断），拼接/TalkBack/飞行/monkey 通过；设置热切换已修复并复测 | `ACCEPTANCE.md` §8 |
+| 真机 | Android 16 真机三音色版已装机自动化验收：87 项全过（按键/结果/音色/语速/开关/持久化/打断），拼接/TalkBack/飞行/monkey 通过；设置热切换已修复并复测 | `ACCEPTANCE.md` §8 |
 | 结论 | **M1–M3 代码、JVM/构建与三音色真机自动化验收完成，设置热切换缺陷已修；M4 其余（耳机/交叉淡化）与 M5–M6 未完成** | — |
 | 已修缺陷 | 2026-12-02：音色/语速/按键/结果/总开关热切换不生效。`MyPreferences` 五个语音属性已由构造时缓存改为 `get() = ...` 实时读取，无需重建 Activity | `MyPreferences.kt`、复测记录 |
 

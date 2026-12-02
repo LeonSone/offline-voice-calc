@@ -130,7 +130,7 @@ python tools/voice/check_tokens.py
 python tools/adb/verify_voice.py
 ```
 
-真机脚本依赖 debug 包的录音旁路 `files/voice_capture/last.pcm`，需要先安装 debug APK 并连接设备。脚本目前按 vivo PJX110 / 1264×2780 的菜单与滑动坐标调过，其他分辨率需要改 `open_settings()` 和 `scroll_to_voice()` 里的坐标。
+真机脚本依赖 debug 包的录音旁路 `files/voice_capture/last.pcm`，需要先安装 debug APK 并连接设备。脚本目前按 1264×2780 / density 560 的菜单与滑动坐标调过，其他分辨率需要改 `open_settings()` 和 `scroll_to_voice()` 里的坐标。
 
 音频拼接质量可用 ffmpeg 判定段间空洞与峰值：
 
@@ -155,7 +155,7 @@ powershell tools\adb\analyze_audio.ps1 -Pcm dist\cap\last.pcm
 ## 当前状态
 
 - 计算、主题、历史记录、科学模式沿用 OpenCalc `main @ 0584d61`（3.2.1 / 54）。
-- 语音层 M1–M3 已完成；PJX110 / Android 16 真机自动化验收 **87/87 通过**；`err` / `long` 截断修复后 quick 回归 **71/71 通过**。
+- 语音层 M1–M3 已完成；Android 16 真机自动化验收 **87/87 通过**；`err` / `long` 截断修复后 quick 回归 **71/71 通过**。
 - 待完成：出声延迟埋点、耳机插拔与 15 ms 交叉淡化、静音模式人工听感、release 交付。
 - 详细里程碑与已知边界见 [docs/PLAN.md](docs/PLAN.md)。
 
