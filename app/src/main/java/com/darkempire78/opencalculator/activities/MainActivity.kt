@@ -9,8 +9,10 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.text.Editable
 import android.text.TextWatcher
+import android.util.Log
 import android.view.HapticFeedbackConstants
 import android.view.MenuItem
 import android.view.View
@@ -449,6 +451,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun keyFeedback(view: View, value: String? = null) {
         keyVibration(view)
+        Log.d("VoiceLatency", "key,${SystemClock.elapsedRealtime()}")
         voice.onKey(VoiceKeyMap.tokensFor(view.id, value))
     }
 

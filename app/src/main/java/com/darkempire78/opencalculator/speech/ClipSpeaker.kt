@@ -1,6 +1,9 @@
 package com.darkempire78.opencalculator.speech
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioFormat
@@ -8,7 +11,10 @@ import android.media.AudioManager
 import android.media.AudioTrack
 import android.media.PlaybackParams
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
+import androidx.core.content.ContextCompat
+import com.darkempire78.opencalculator.BuildConfig
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -40,11 +46,31 @@ class ClipSpeaker(context: Context) {
     private var focusRequest: Any? = null
 
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        Log.d("VoiceClip", "focus,$change")
         if (change == AudioManager.AUDIOFOCUS_LOSS ||
             change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
         ) {
+            hasFocus = false
             stopInternal()
         }
+    }
+
+    private val noisyReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val action = intent?.action
+            if (action == AudioManager.ACTION_AUDIO_BECOMING_NOISY ||
+                (BuildConfig.DEBUG && action == TEST_NOISY_ACTION)
+            ) {
+                Log.d("VoiceClip", "noisy,stop")
+                stopInternal()
+                abandonFocus()
+            }
+        }
+    }
+    private var receiverRegistered = false
+
+    init {
+        registerNoisyReceiver()
     }
 
     private val worker: Thread = Thread {
@@ -66,9 +92,11 @@ class ClipSpeaker(context: Context) {
 
     fun speak(clips: List<ShortArray>, speed: Float = 1.0f) {
         if (clips.isEmpty() || !running.get()) return
+        val mixed = PcmMixer.crossfade(clips)
+        if (mixed.isEmpty()) return
         val requestGeneration = generation.incrementAndGet()
         queue.clear()
-        queue.offer(Request(requestGeneration, clips, speed.coerceIn(0.5f, 1.5f)))
+        queue.offer(Request(requestGeneration, mixed, speed.coerceIn(0.5f, 1.5f)))
     }
 
     fun stop() {
@@ -77,6 +105,13 @@ class ClipSpeaker(context: Context) {
     }
 
     fun release() {
+        if (receiverRegistered) {
+            try {
+                appContext.unregisterReceiver(noisyReceiver)
+            } catch (_: Exception) {
+            }
+            receiverRegistered = false
+        }
         running.set(false)
         queue.clear()
         worker.interrupt()
@@ -86,6 +121,7 @@ class ClipSpeaker(context: Context) {
             Thread.currentThread().interrupt()
         }
         stopInternal()
+        abandonFocus()
         try {
             track?.release()
         } catch (_: Exception) {
@@ -101,25 +137,30 @@ class ClipSpeaker(context: Context) {
         capture.begin()
 
         try {
-            if (track.playState != AudioTrack.PLAYSTATE_PLAYING) {
-                track.play()
+            try {
+                if (track.playState != AudioTrack.PLAYSTATE_PLAYING) {
+                    track.play()
+                }
+            } catch (e: Exception) {
+                Log.w("ClipSpeaker", "play failed", e)
+                capture.cancel()
+                return
             }
-        } catch (e: Exception) {
-            Log.w("ClipSpeaker", "play failed", e)
-            capture.cancel()
-            return
-        }
 
-        for (clip in request.clips) {
             var offset = 0
-            while (offset < clip.size) {
+            var firstWrite = true
+            while (offset < request.pcm.size) {
                 if (!running.get() || request.generation != generation.get()) {
                     capture.cancel()
                     return
                 }
-                val count = minOf(CHUNK_SAMPLES, clip.size - offset)
+                if (firstWrite) {
+                    Log.d("VoiceLatency", "out,${SystemClock.elapsedRealtime()}")
+                    firstWrite = false
+                }
+                val count = minOf(CHUNK_SAMPLES, request.pcm.size - offset)
                 val written = try {
-                    track.write(clip, offset, count)
+                    track.write(request.pcm, offset, count)
                 } catch (e: Exception) {
                     Log.w("ClipSpeaker", "write failed", e)
                     -1
@@ -128,12 +169,16 @@ class ClipSpeaker(context: Context) {
                     capture.cancel()
                     return
                 }
-                capture.append(clip, offset, written)
+                capture.append(request.pcm, offset, written)
                 offset += written
             }
-        }
 
-        capture.finish()
+            capture.finish()
+        } finally {
+            if (request.generation == generation.get()) {
+                abandonFocus()
+            }
+        }
     }
 
     private fun applySpeed(track: AudioTrack, speed: Float) {
@@ -155,6 +200,24 @@ class ClipSpeaker(context: Context) {
             } catch (fallback: Exception) {
                 Log.w("ClipSpeaker", "setPlaybackRate failed: $clamped", fallback)
             }
+        }
+    }
+
+    private fun registerNoisyReceiver() {
+        if (receiverRegistered) return
+        try {
+            val filter = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+            if (BuildConfig.DEBUG) filter.addAction(TEST_NOISY_ACTION)
+            ContextCompat.registerReceiver(
+                appContext,
+                noisyReceiver,
+                filter,
+                if (BuildConfig.DEBUG) ContextCompat.RECEIVER_EXPORTED
+                else ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            receiverRegistered = true
+        } catch (e: Exception) {
+            Log.w("ClipSpeaker", "noisy receiver register failed", e)
         }
     }
 
@@ -233,12 +296,14 @@ class ClipSpeaker(context: Context) {
             AudioManager.AUDIOFOCUS_REQUEST_FAILED
         }
         hasFocus = granted == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        Log.d("VoiceClip", "focus,request,${if (hasFocus) 1 else 0}")
         return hasFocus
     }
 
     private fun abandonFocus() {
         if (!hasFocus) return
         hasFocus = false
+        Log.d("VoiceClip", "focus,abandon")
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 (focusRequest as? AudioFocusRequest)?.let {
@@ -256,7 +321,6 @@ class ClipSpeaker(context: Context) {
         generation.incrementAndGet()
         queue.clear()
         capture.cancel()
-        hasFocus = false
         try {
             track?.let {
                 if (it.playState == AudioTrack.PLAYSTATE_PLAYING) it.pause()
@@ -268,12 +332,14 @@ class ClipSpeaker(context: Context) {
 
     private data class Request(
         val generation: Int,
-        val clips: List<ShortArray>,
+        val pcm: ShortArray,
         val speed: Float
     )
 
     private companion object {
         const val SAMPLE_RATE = 16000
         const val CHUNK_SAMPLES = 320 // 20ms
+        const val TEST_NOISY_ACTION =
+            "com.darkempire78.opencalculator.debug.TEST_AUDIO_BECOMING_NOISY"
     }
 }

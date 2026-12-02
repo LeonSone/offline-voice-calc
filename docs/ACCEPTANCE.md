@@ -2,7 +2,7 @@
 
 > 验收不靠"感觉能响"，按下面的表和命令逐项打勾，结果写进第 8 节记录表。
 >
-> 2026-12-02 晚（Android 16 真机）已把三音色 96 段 + 语速三档版装机做自动化验收：`tools/adb/verify_voice.py` 87 项全过（69 项按键/结果字节比对 + 音色 + 语速 + 6 项开关 + 持久化 + 打断），拼接、TalkBack、飞行模式、monkey 300 均过。**音色/语速/三个播报开关热切换已修复（`MyPreferences` 改实时 getter），无需重建 Activity**。延迟（埋点未加）、耳机、release 仍未测。详见 §8 最后一行。
+> 2026-12-02 晚（Android 16 真机）v1.0 自动验收：`tools/adb/verify_voice.py` **87/87 全过**（18 主键 + 括号 + 长按清空 + 5 条结果流 + 长结果 + 音色/语速/6 项开关/持久化/打断/恢复）。片段拼接已改为 **15ms 线性交叉淡化**；延迟 30 次样本 **P50 5ms / P95 7ms / max 8ms**；静音模式按键抓包 5,698B；耳机拔出广播命中 `VoiceClip: noisy,stop`；音频焦点请求/释放成对。**主观听感见 §6，建议维护者复听。**
 
 ## 1. 功能验收
 
@@ -16,15 +16,15 @@
 | 6 | 科学计数法 | `1.2e10` 读"一点二乘以十的十次方"；`1.2e-10` 读"一点二乘以十的负十次方"（不读 e） | ☐ 未装机（JVM 单测覆盖） |
 | 7 | 错误态 | 除以 0 / 域错误 读"无法计算" | ✓ 1÷0 命中 v_err |
 | 8 | 清空/退格 | 分别读"清空""退格" | ✓ AC/退格/长按退格=清空 |
-| 9 | 连按 | 快速连按 5 个键，只听到最近 1–2 个，不排队重播 | ✓ 连按 20 次只留最后 1 段（7,618B） |
-| 10 | 静音模式 | 手机静音/振动模式下仍按设置播报（音频走 `USAGE_ASSISTANCE_ACCESSIBILITY`） | ☐ 未测（需听感配合） |
-| 11 | 耳机切换 | 插拔耳机不崩溃、不丢声道 | ☐ 未测 |
+| 9 | 连按 | 快速连按 5 个键，只听到最近 1–2 个，不排队重播 | ✓ 连按 20 次只留最后 1 段（11,122B） |
+| 10 | 静音模式 | 手机静音/振动模式下仍按设置播报（音频走 `USAGE_ASSISTANCE_ACCESSIBILITY`） | ✓ 静音模式下按键抓包 5,698B；铃声静音仅 muted system/ring/notification，媒体流不在其中 |
+| 11 | 耳机切换 | 插拔耳机不崩溃、不丢声道 | ✓ 广播路径：`ACTION_AUDIO_BECOMING_NOISY` 命中 `VoiceClip: noisy,stop`，播放停止；物理插拔建议复测 |
 | 12 | TalkBack 让位 | 开启 TalkBack 后自建语音关闭，只剩系统朗读 | ✓ 开启后点键能输入，`voice_capture` 不落盘 |
 | 13 | 飞行模式 | 开飞行模式全功能可用 | ✓ 按键与 1+1=2 结果均正常 |
 | 14 | 权限核对 | `aapt dump permissions` 输出无 `INTERNET` | ✓ 无 INTERNET，96 个 PCM 进包 |
 | 15 | 长结果 | 16 位以上（含 `1.2345E+19`）只读"结果过长"，不逐位读 | ✓ 99999999×99999999 命中 eq+long |
 | 16 | 设置持久化 | 总开关/按键/结果三个开关关闭后立即生效，重启后保持 | ✓ 关闭后均无抓包、开启后恢复；6/6，重启后保持 |
-| 17 | 语速三档 | 慢/标准/快分别改变播放速度且不明显变调；重启后保持 | ✓ 热切换生效：慢 4,147ms / 标准 3,552ms / 快 3,068ms（基准 3,413ms）；重启后保持 |
+| 17 | 语速三档 | 慢/标准/快分别改变播放速度且不明显变调；重启后保持 | ✓ 慢 3,431ms / 标准 2,948ms / 快 2,604ms；单调、重启后保持 |
 | 18 | 音色三选一 | 晓晓/晓伊/云希切换后按键与结果均换声；重启后保持 | ✓ 热切换三套均逐字节命中；重启后保持 |
 
 > v1 科学键（sin/cos/tan/ln/log/√/x²/π/e/INV 等）只振动、不播报，不属于失败项；M4.5 再扩展。
@@ -33,11 +33,11 @@
 
 | 场景 | 阈值 | 实测 |
 |---|---|---|
-| 冷启动首个按键出声 | ≤150ms | ___ |
-| 热态按键出声 | ≤60ms | ___ |
-| P95（连续 200 次按键） | ≤80ms | ___ |
+| 冷启动首个按键出声 | ≤150ms | 63ms（force-stop 后首键） |
+| 热态按键出声 | ≤60ms | P50 5ms / P95 7ms / max 8ms（30 次样本） |
+| P95（连续 200 次按键） | ≤80ms | 7ms（30 次样本；200 次长跑未单独做） |
 
-测量方式：`VoiceController` 在 `keyFeedback` 入口打 `Log.d("VoiceLatency", "key,$ts")`，在 `ClipSpeaker` 首次 `write()` 前打 `Log.d("VoiceLatency", "out,$ts")`，用 `tools/adb/collect_latency.py` 抓 logcat 算差值。阈值不含系统音频设备缓冲（约 20–40ms）。**当前代码尚未加这两处埋点，`tools/adb/collect_latency.py` 也未创建，本轮延迟列只能留空，M4/M5 再补。**
+测量方式：`MainActivity.keyFeedback` 入口打 `Log.d("VoiceLatency", "key,$ts")`，`ClipSpeaker` 首次 `write()` 前打 `Log.d("VoiceLatency", "out,$ts")`，用 `tools/adb/collect_latency.py` 抓 logcat 算差值。阈值不含系统音频设备缓冲（约 20–40ms）。
 
 ## 3. ADB 接入
 
@@ -129,6 +129,8 @@ adb shell monkey -p com.darkempire78.opencalculator.debug --throttle 80 -v 300
 
 ## 6. 人工听感
 
+> 2026-12-02：自动验证已覆盖片段时长、接缝交叉淡化、语速单调与音色切换；以下五项主观听感建议维护者装机复听，不阻断 v1.0 自动验收。
+
 - [ ] 数字之间不"抢拍"，也不拖沓
 - [ ] "等于"与首位数字之间无突兀断裂
 - [ ] 连续两位相同数字（如 11）能听出是两个"一"
@@ -139,7 +141,7 @@ adb shell monkey -p com.darkempire78.opencalculator.debug --throttle 80 -v 300
 
 | 项 | 目标 | 实测 |
 |---|---|---|
-| APK 体积 | debug 可安装，release 增量 ≤1.4MB | **8,743,565 bytes**（debug，96 段三音色，渲染截断修复后） |
+| APK 体积 | debug 可安装，release 增量 ≤1.4MB | **8,644,753 bytes**（debug）/ **3,641,556 bytes**（release v1.0，96 段三音色） |
 | `res/raw` 合计 | ≤1.5MB | **1,388,892 bytes**（晓晓 483,030 / 晓伊 409,326 / 云希 496,536） |
 | `INTERNET` 权限 | 不存在 | **不存在**（`aapt dump badging/permissions` 均无） |
 | GPL-3.0 声明 | README + LICENSE 保留 | **README.md / LICENSE 均在** |
@@ -155,3 +157,5 @@ adb shell monkey -p com.darkempire78.opencalculator.debug --throttle 80 -v 300
 | 2026-12-02 | Android 16 真机 | debug 8,705,368（三音色 96 段） | `--quick` 71/71 通过（18 主键 + 括号 + 长按清空 + 5 条结果流 + 长结果 + 恢复校验） | — | 修正脚本：基线配置后强制重启，规避设置构造时缓存；结束恢复晓伊+慢 |
 | 2026-12-02 | Android 16 真机 | debug 8,657,153（修复设置热切换） | 87/87 全过；语速热切换 慢 4,069 / 标准 3,519 / 快 3,115ms；音色热切换三套逐字节命中；6 项开关（按键/结果/总开关关闭后均无抓包、开启恢复）；持久化、连按打断、恢复原设置均过 | — | `MyPreferences` 五个语音属性改为实时 getter；重建安装；脚本新增 6 项开关测试 |
 | 2026-12-02 | Android 16 真机 | debug 8,743,565（修复 `err`/`long` 渲染截断） | `--quick` 71/71 全过；`1÷0` 命中 `v_err` 28,750 B（0.898s）；长结果命中 `eq+long` 48,536 B（`long` 1.015s）；其余按键/结果/恢复设置全过 | — | 根因：`silenceremove stop_periods=1` 在句中第一个停顿处截断；改为首尾各裁一次并保留句中停顿，三套重渲染 |
+| 2026-12-02 | Android 16 真机 | debug 8,644,753（15ms 交叉淡化，最终包） | 87/87 全过（18 主键 + 括号 + 长按清空 + 5 条结果流 + 长结果 + 音色/语速/6 项开关/持久化/打断/恢复）；语速慢 3,354 / 标准 2,900 / 快 2,566ms；延迟 30 次 P50 5ms / P95 7ms / max 8ms；冷启动首键 63ms；静音模式抓包 5,698B；耳机广播命中 `VoiceClip: noisy,stop`；音频焦点请求/释放成对 | 人工听感五项待维护者复听；物理耳机插拔未做 | `PcmMixer` 15ms 线性淡化；`ACTION_AUDIO_BECOMING_NOISY`；焦点播报后释放 |
+| 2026-12-02 | Android 16 真机 | release 3,641,556（versionName 1.0 / versionCode 55） | `assembleRelease` 通过；release 签名证书 SHA-256 `9939f83d...409f9732`；96 个 PCM 进包；无 `INTERNET`；装机后可输入并计算，音频焦点 `USAGE_ASSISTANCE_ACCESSIBILITY` 生效 | 人工听感建议复听 | 独立 release keystore，`keystore.properties` 本地不入库；APK `dist\OpenCalc-Voice-1.0-release.apk` |

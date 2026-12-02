@@ -3,8 +3,9 @@
 """Android 真机语音验收驱动（debug 包）。
 
 原理：uiautomator dump 取按钮坐标 -> adb input tap -> 从
-files/voice_capture/last.pcm 取回 VoiceCapture 旁路 -> 与 res/raw 对应
-PCM 逐字节比对。比对通过即说明该键确实触发了正确的片段拼接（不是“听到响”）。
+files/voice_capture/last.pcm 取回 VoiceCapture 旁路 -> 按 `PcmMixer` 的
+15ms 交叉淡化规则重建期望 PCM，再逐字节比对。比对通过即说明该键确实
+触发了正确的片段拼接（不是“听到响”）。
 
 用法：
     python tools\\adb\\verify_voice.py            # 全量：按键矩阵 + 结果 + 音色 + 语速 + 打断
@@ -209,13 +210,37 @@ def pull_capture() -> bytes:
     return result.stdout
 
 
+def crossfade_bytes(clips: list[bytes], fade_samples: int = 240) -> bytes:
+    """与 PcmMixer.crossfade 相同的 15ms 线性交叉淡化。"""
+    if not clips:
+        return b""
+    out = bytearray()
+    for clip in clips:
+        if not clip:
+            continue
+        if not out:
+            out.extend(clip)
+            continue
+        fade = min(fade_samples, len(out) // 2, len(clip) // 2)
+        if fade > 0:
+            denom = fade - 1 if fade > 1 else 1
+            base = len(out) - 2 * fade
+            for i in range(fade):
+                a = int.from_bytes(out[base + 2 * i: base + 2 * i + 2], "little", signed=True)
+                b = int.from_bytes(clip[2 * i: 2 * i + 2], "little", signed=True)
+                mixed = b if fade == 1 else int((a * (denom - i) + b * i) / denom)
+                out[base + 2 * i: base + 2 * i + 2] = mixed.to_bytes(2, "little", signed=True)
+        out.extend(clip[2 * fade:])
+    return bytes(out)
+
+
 def clips_bytes(voice: str, tokens: list[str]) -> bytes:
-    data = b""
+    clips: list[bytes] = []
     for token in tokens:
         path = os.path.join(RAW, f"{VOICE_PREFIX[voice]}{token}.pcm")
         with open(path, "rb") as handle:
-            data += handle.read()
-    return data
+            clips.append(handle.read())
+    return crossfade_bytes(clips)
 
 
 def capture_once(name: str, x: int, y: int,

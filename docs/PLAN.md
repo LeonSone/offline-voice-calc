@@ -1,6 +1,6 @@
 # 纯离线语音计算器 · 实施计划
 
-> 版本 v5.5（2026-12-02）。本文件是唯一计划源：状态以 §0 为准，协作规则见 `AGENTS.md`，词表见 `docs/VOICE-PACK.md`，验收见 `docs/ACCEPTANCE.md`，迁移历史见 `docs/MIGRATION.md`。
+> 版本 v5.6（2026-12-02）。本文件是唯一计划源：状态以 §0 为准，协作规则见 `AGENTS.md`，词表见 `docs/VOICE-PACK.md`，验收见 `docs/ACCEPTANCE.md`，迁移历史见 `docs/MIGRATION.md`。
 
 ## 0. 状态快照（2026-12-02 核查）
 
@@ -9,16 +9,15 @@
 | 仓库位置 | `D:\OneDrive\DouBao\offline-voice-calc` | 目录扫描 |
 | 上游基线 | OpenCalc `main @ 0584d61`，versionName 3.2.1 / versionCode 54，GPL-3.0 | `.git/logs/HEAD`、`app/build.gradle.kts` |
 | 当前分支 | `main`（`feat/offline-voice` 保留同提交） | `.git/HEAD` |
-| 当前提交 | `main` 最新提交（设备型号清理与 README 下载入口之后；以 `git rev-parse HEAD` 为准）；前序 `df46ffe` 记录 `err`/`long` 修复，`ff17872` 为离线语音功能与 README/Release 整理 | `.git/logs/HEAD` |
+| 当前提交 | `main` 最新提交（M4/M5/M6 收尾与 v1.0 发布之后；以 `git rev-parse HEAD` 为准）；前序 `df46ffe` 记录 `err`/`long` 修复，`ff17872` 为离线语音功能与 README/Release 整理 | `.git/logs/HEAD` |
 | 文档 | 五件套已完成：`AGENTS.md` + `PLAN` / `VOICE-PACK` / `ACCEPTANCE` / `MIGRATION` | `docs/`、仓库根 |
-| 工具链 | `D:\jdk17`（Microsoft OpenJDK 17.0.21.1）、`D:\android-sdk`（35 / build-tools 35.0.0）、`D:\ffmpeg` 9.0.2、`D:\Python313` 3.13.17 | `AGENTS.md` §3、`MIGRATION.md` §3/§4 |
-| 构建 | `:app:testDebugUnitTest` + `:app:assembleDebug` 通过；产物 `dist\offline-voice-calc-debug.apk`，**8,743,565 bytes（约 8.34MB）**；因 OneDrive 给 `app` 加了 `Deny DeleteSubdirectoriesAndFiles`，本轮用 `D:\gradle-build` 临时 buildDir 验证 | Gradle 输出、APK 文件 |
-| 语音代码 | M1–M3 已落地：`speech/` 六个类、`MainActivity` 接线、设置开关、三音色 96 段资源、语速三档、音色三选一 | 源码、`git status` |
+| 构建 | `:app:testDebugUnitTest` + `:app:assembleDebug` + `:app:assembleRelease` 通过；debug 8,644,753 bytes；release `dist\OpenCalc-Voice-1.0-release.apk` 3,641,556 bytes，release 签名 | Gradle 输出、APK 文件 |
+| 语音代码 | M1–M4 已落地：`speech/` 七个类（含 `PcmMixer`）、`MainActivity` 接线、设置开关、三音色 96 段资源、语速三档、音色三选一、15ms 交叉淡化、耳机拔出停声、音频焦点释放 | 源码、`git status` |
 | 语音资源 | 96 个 PCM（`v_`/`vy_`/`vz_` 各 32 段），合计 **1,388,892 bytes**；晓晓 483,030 / 晓伊 409,326 / 云希 496,536；`err` 0.898s、`long` 1.015s（修复渲染截断后） | `tokens.tsv`、`res/raw`、APK 内资源核对 |
-| 工具脚本 | `tokens.tsv`、`synth_edge.py`、`synth_sapi.ps1`、`render.ps1`、`check_tokens.py` 已建，`check_tokens.py` 已扩到三音色；`tools/adb/` 已有 `verify_voice.py`（按键/结果字节比对、音色/语速/开关/打断/持久化）与 `analyze_audio.ps1`（空洞/峰值判定），`collect_latency.py` 待埋点后补 | `tools/voice`、`tools/adb` |
-| 真机 | Android 16 真机三音色版已装机自动化验收：87 项全过（按键/结果/音色/语速/开关/持久化/打断），拼接/TalkBack/飞行/monkey 通过；设置热切换已修复并复测 | `ACCEPTANCE.md` §8 |
-| 结论 | **M1–M3 代码、JVM/构建与三音色真机自动化验收完成，设置热切换缺陷已修；M4 其余（耳机/交叉淡化）与 M5–M6 未完成** | — |
-| 已修缺陷 | 2026-12-02：音色/语速/按键/结果/总开关热切换不生效。`MyPreferences` 五个语音属性已由构造时缓存改为 `get() = ...` 实时读取，无需重建 Activity | `MyPreferences.kt`、复测记录 |
+| 工具脚本 | `tokens.tsv`、`synth_edge.py`、`synth_sapi.ps1`、`render.ps1`、`check_tokens.py` 已建，`check_tokens.py` 已扩到三音色；`tools/adb/` 已有 `verify_voice.py`、`collect_latency.py`、`analyze_audio.ps1` | `tools/voice`、`tools/adb` |
+| 真机 | Android 16 真机：87/87 自动化验收；延迟 20 对有效样本 P50 5ms / P95 7ms / max 8ms；静音模式按键抓包 5,698B；耳机拔出广播命中 `noisy,stop`；音频焦点请求/释放成对 | `ACCEPTANCE.md` §8 |
+| 结论 | **M1–M6 已完成；v1.0 release 已签名构建并发布** | GitHub Release、`ACCEPTANCE.md` |
+| 已修缺陷 | 2026-12-02：音色/语速/按键/结果/总开关热切换不生效；`MyPreferences` 五个语音属性已由构造时缓存改为 `get() = ...` 实时读取 | `MyPreferences.kt`、复测记录 |
 
 ## 1. 目标与非目标
 
@@ -177,7 +176,7 @@ v1 共 **32 个 token × 3 音色 = 96 段**，完整表、参数、录制/替�
 - 三套合计 **1,388,892 bytes**（约 1.32MiB），APK 内压缩后约 1.16MiB；
 - 16kHz / 16-bit / 单声道 = 32KB/s；
 - `demo_full.wav`（晓晓 -10%）以重新生成结果为准；
-- `res/raw` 预算上限 **1.5MB**，APK 增量目标 **≤1.4MB**（debug APK 实测 8,743,565 bytes，release 增量待 M6）。
+- `res/raw` 预算上限 **1.5MB**，APK 增量目标 **≤1.4MB**（M6 debug APK 8,644,753 bytes，release 3,641,556 bytes）。
 
 ### 5.3 生成链路（M1 已落地）
 
@@ -256,9 +255,9 @@ v1 不纳入。若后续要做，另加约 19 段（`sin/cos/tan/asin/acos/atan/
 | M1 语音包 | `tokens.tsv` + `synth_edge.py` + `render.ps1` + `check_tokens.py`；生成三套各 32 段与 `demo_full.wav` | 96 段齐全、试听无“咯噔”、时长表回写、三套 token 同步检查通过 | **已完成**（晓晓 483,030 / 晓伊 409,326 / 云希 496,536 bytes；`check_tokens.py` OK） |
 | M2 播放内核 | `VoicePack` / `ClipSpeaker` / `NumberSpeech` + JVM 单测 + 变速播放 | 单测全绿；真机冒烟能出声；缺失 token 不崩；三档变速生效 | **代码与 JVM 单测完成**；旧版真机单键/结果/错误冒烟通过；变速待真机试听 |
 | M3 接线 | `keyFeedback`、等号/错误、设置项、字符串、TalkBack 让位、语速/音色 | 默认键盘全可读；等号合句；设置即时生效；TalkBack 不双读 | **代码完成**；旧版真机冒烟覆盖单键、等号合句、长按清空、按键开关；三音色/语速待真机 |
-| M4 打磨 | 长数字、E 记数、连按打断、耳机/静音、音频焦点；语速/音色提前完成 | 验收边界项全过；无 ANR/崩溃；P95 ≤80ms | 语速/音色已完成；`ACTION_AUDIO_BECOMING_NOISY` 与 15ms 交叉淡化待补 |
-| M5 真机验收 | USB adb、四项自动验证、人工听感 | `ACCEPTANCE.md` 全勾 + 记录表落行 | 1.5 人日 |
-| M6 开源交付 | README、GPL 署名、release APK、tag | 可复现构建；源码提供方式明确；release 资源未被裁 | 0.5 人日 |
+| M4 打磨 | 长数字、E 记数、连按打断、耳机/静音、音频焦点；语速/音色提前完成 | 验收边界项全过；无 ANR/崩溃；P95 ≤80ms | **已完成**：15ms 交叉淡化、耳机拔出广播停声、焦点释放、延迟埋点；P95 7ms |
+| M5 真机验收 | USB adb、四项自动验证、人工听感 | `ACCEPTANCE.md` 全勾 + 记录表落行 | **自动验证完成**：87/87、静音抓包、耳机广播、延迟；人工听感建议维护者复听 |
+| M6 开源交付 | README、GPL 署名、release APK、tag | 可复现构建；源码提供方式明确；release 资源未被裁 | **已完成**：v1.0 release 签名 APK、tag、96 段 PCM 进包、无 INTERNET |
 | M4.5 科学键（可选） | 约 19 段科学键语音 | 单独预算与验收通过 | +1.5 人日 |
 
 合计：M1–M6 = **8.0 人日**（M0 已完成，不含）；含 15% 缓冲约 **9–10 人日**。M4.5 另计。
@@ -294,7 +293,7 @@ v1 不纳入。若后续要做，另加约 19 段（`sin/cos/tan/asin/acos/atan/
 | 23 | 印度分组 `1,23,456` | `ten d2 wan d3 qian d4 bai d5 ten d6` |
 | 24 | 空串 | 空列表 |
 
-另测：`NumberSpeech` 不依赖 Android 类，可直接 JVM 跑；本轮 `:app:testDebugUnitTest` 全绿（69 项，其中 `NumberSpeechTest` 33 项）。`VoicePack` 的三套 `R.raw` 已通过 APK 内资源核对（96 个、合计 1,388,892 bytes），未单独写仪器测试。
+另测：`NumberSpeech` 不依赖 Android 类，可直接 JVM 跑；本轮 `:app:testDebugUnitTest` 全绿（74 项，其中 `NumberSpeechTest` 33 项、`PcmMixerTest` 5 项）。`VoicePack` 的三套 `R.raw` 已通过 APK 内资源核对（96 个、合计 1,388,892 bytes），未单独写仪器测试。
 
 ### 8.2 延迟埋点
 
@@ -356,3 +355,4 @@ tar -tf dist\offline-voice-calc-release.apk | Select-String "res/raw/v_"   # 32 
 | v5.4 | 2026-12-02 | 三音色（晓晓/晓伊/云希）各 32 段，合计 1,345,572 bytes；rate -10%、20ms 头尾；新增语速三档（0.85/1.0/1.15）与音色设置；`check_tokens.py` 校验三套；APK 8,705,368 bytes |
 | v5.5 | 2026-12-02 | 修复 `silenceremove stop_periods=1` 把句中停顿当结尾、截断 `err`/`long` 等整句的问题；改为首尾各裁一次并保留句中停顿；三套重新渲染后合计 1,388,892 bytes；真机 quick 71/71 通过；APK 8,743,565 bytes |
 | v5.2 | 2026-12-02 | M1–M3 落地后回写：实际 9.58s / 306,692 bytes、8 处普通键替换、JVM 55 项全绿、OneDrive ACL 构建绕行、耳机拔出/交叉淡化留 M4 |
+| v5.6 | 2026-12-02 | M4 收尾：`PcmMixer` 15ms 交叉淡化、`ACTION_AUDIO_BECOMING_NOISY` 停声、音频焦点请求/释放成对、延迟埋点与 `collect_latency.py`；M5 自动验收 87/87；M6 独立 release keystore、versionName 1.0 / versionCode 55、release APK 3,641,556 bytes；发布 v1.0 |

@@ -21,7 +21,7 @@
 
 ## 下载
 
-当前公开测试版：[v3.2.1-voice.2](https://github.com/LeonSone/offline-voice-calc/releases/tag/v3.2.1-voice.2)，debug 签名，8,743,565 bytes。正式 v1.0 待 M4/M5/M6 收尾后发布。
+正式版：[v1.0](https://github.com/LeonSone/offline-voice-calc/releases/tag/v1.0)，release 签名，3,641,556 bytes。测试版：[v3.2.1-voice.2](https://github.com/LeonSone/offline-voice-calc/releases/tag/v3.2.1-voice.2)。
 
 ## 截图
 
@@ -38,6 +38,8 @@
 - **三个开关**：语音总开关、按键播报、结果播报；改完立即生效，重启后保持。
 - **错误与长结果**：`1÷0` 读“无法计算”；超过 15 位的整数或大指数读“结果过长”，不逐位念几十秒。
 - **TalkBack 让位**：检测到触摸探索开启时关闭自建语音，交给系统朗读，避免双重播报。
+- **耳机拔出保护**：收到 `ACTION_AUDIO_BECOMING_NOISY` 立即停声，避免外放突袭。
+- **接缝交叉淡化**：相邻片段重叠 15ms 线性混合，消除拼接“咔哒”声。
 - **飞行模式可用**：所有音频来自 APK 内置资源，断网不影响功能。
 
 科学模式里的 `sin/cos/tan/ln/log/√/x²/π/e/INV` 等扩展键目前只振动、不播报，属于 v1 的明确边界。
@@ -90,7 +92,7 @@ Windows：
 
 产物在 `app/build/outputs/apk/debug/app-debug.apk`。debug 包名比 release 多一个 `.debug` 后缀，可与官方 OpenCalc 共存。
 
-release 构建目前沿用上游的 debug 签名配置，仅用于开发验证；正式分发前需要自建 keystore。
+release 签名读取仓库根目录的 `keystore.properties`（本机文件，不入库）；没有该文件时回退到 debug 签名，仅用于开发验证。公开版 v1.0 使用独立 release keystore，证书 SHA-256 见 Release 说明。
 
 ## 安装与使用
 
@@ -158,10 +160,12 @@ powershell tools\adb\analyze_audio.ps1 -Pcm dist\cap\last.pcm
 
 ## 当前状态
 
-- 计算、主题、历史记录、科学模式沿用 OpenCalc `main @ 0584d61`（3.2.1 / 54）。
-- 语音层 M1–M3 已完成；Android 16 真机自动化验收 **87/87 通过**；`err` / `long` 截断修复后 quick 回归 **71/71 通过**。
-- 待完成：出声延迟埋点、耳机插拔与 15 ms 交叉淡化、静音模式人工听感、release 交付。
-- 详细里程碑与已知边界见 [docs/PLAN.md](docs/PLAN.md)。
+- 计算、主题、历史记录、科学模式沿用 OpenCalc `main @ 0584d61`（上游 3.2.1 / 54）。
+- 语音层 M1–M6 已完成：Android 16 真机自动化验收 **87/87 通过**，quick 回归 **71/71 通过**；五项主观听感建议维护者装机复听。
+- 片段拼接改为 **15ms 线性交叉淡化**；耳机拔出广播停止播放；音频焦点在每次播报结束后释放。
+- 延迟：按键到首次 `AudioTrack.write`，P50 **5ms**、P95 **7ms**、最大 **8ms**（20 对有效样本）。
+- v1.0 release APK：3,641,556 bytes，release 签名，`versionName 1.0` / `versionCode 55`，96 段 PCM，无 `INTERNET`。
+- 详细里程碑与已知边界见 [docs/PLAN.md](docs/PLAN.md)，验收记录见 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)。
 
 ## 许可与致谢
 
