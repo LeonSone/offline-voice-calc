@@ -35,7 +35,7 @@
 |---|---|---|
 | 冷启动首个按键出声 | ≤150ms | 63ms（force-stop 后首键） |
 | 热态按键出声 | ≤60ms | P50 5ms / P95 7ms / max 8ms（20 对有效样本） |
-| P95（连续 200 次按键） | ≤80ms | 7ms（20 对有效样本；200 次长跑未单独做） |
+| P95（连续 200 次按键） | ≤80ms | 9ms（200 次连击采集 106 对有效样本；常规 20 对样本 P95 7ms） |
 
 测量方式：`MainActivity.keyFeedback` 入口打 `Log.d("VoiceLatency", "key,$ts")`，`ClipSpeaker` 首次 `write()` 前打 `Log.d("VoiceLatency", "out,$ts")`，用 `tools/adb/collect_latency.py` 抓 logcat 算差值。阈值不含系统音频设备缓冲（约 20–40ms）。
 
@@ -157,5 +157,5 @@ adb shell monkey -p com.darkempire78.opencalculator.debug --throttle 80 -v 300
 | 2026-12-02 | Android 16 真机 | debug 8,705,368（三音色 96 段） | `--quick` 71/71 通过（18 主键 + 括号 + 长按清空 + 5 条结果流 + 长结果 + 恢复校验） | — | 修正脚本：基线配置后强制重启，规避设置构造时缓存；结束恢复晓伊+慢 |
 | 2026-12-02 | Android 16 真机 | debug 8,657,153（修复设置热切换） | 87/87 全过；语速热切换 慢 4,069 / 标准 3,519 / 快 3,115ms；音色热切换三套逐字节命中；6 项开关（按键/结果/总开关关闭后均无抓包、开启恢复）；持久化、连按打断、恢复原设置均过 | — | `MyPreferences` 五个语音属性改为实时 getter；重建安装；脚本新增 6 项开关测试 |
 | 2026-12-02 | Android 16 真机 | debug 8,743,565（修复 `err`/`long` 渲染截断） | `--quick` 71/71 全过；`1÷0` 命中 `v_err` 28,750 B（0.898s）；长结果命中 `eq+long` 48,536 B（`long` 1.015s）；其余按键/结果/恢复设置全过 | — | 根因：`silenceremove stop_periods=1` 在句中第一个停顿处截断；改为首尾各裁一次并保留句中停顿，三套重渲染 |
-| 2026-12-02 | Android 16 真机 | debug 8,644,753（15ms 交叉淡化，最终包） | 87/87 全过（18 主键 + 括号 + 长按清空 + 5 条结果流 + 长结果 + 音色/语速/6 项开关/持久化/打断/恢复）；语速慢 3,354 / 标准 2,900 / 快 2,566ms；延迟 30 次 P50 5ms / P95 7ms / max 8ms；冷启动首键 63ms；静音模式抓包 5,698B；耳机广播命中 `VoiceClip: noisy,stop`；音频焦点请求/释放成对 | 人工听感五项待维护者复听；物理耳机插拔未做 | `PcmMixer` 15ms 线性淡化；`ACTION_AUDIO_BECOMING_NOISY`；焦点播报后释放 |
+| 2026-12-02 | Android 16 真机 | debug 8,644,753（15ms 交叉淡化，最终包） | 87/87 全过（18 主键 + 括号 + 长按清空 + 5 条结果流 + 长结果 + 音色/语速/6 项开关/持久化/打断/恢复）；语速慢 3,354 / 标准 2,900 / 快 2,566ms；延迟 20 对 P50 5ms / P95 7ms / max 8ms，200 连击 106 对 P95 9ms / max 11ms；冷启动首键 63ms；静音模式抓包 5,698B；耳机广播命中 `VoiceClip: noisy,stop`；音频焦点请求/释放成对 | 人工听感五项待维护者复听；物理耳机插拔未做 | `PcmMixer` 15ms 线性淡化；`ACTION_AUDIO_BECOMING_NOISY`；焦点播报后释放 |
 | 2026-12-02 | Android 16 真机 | release 3,641,556（versionName 1.0 / versionCode 55） | `assembleRelease` 通过；release 签名证书 SHA-256 `9939f83d...409f9732`；96 个 PCM 进包；无 `INTERNET`；装机后可输入并计算，音频焦点 `USAGE_ASSISTANCE_ACCESSIBILITY` 生效 | 人工听感建议复听 | 独立 release keystore，`keystore.properties` 本地不入库；APK `dist\OpenCalc-Voice-1.0-release.apk` |

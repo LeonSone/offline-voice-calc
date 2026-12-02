@@ -15,7 +15,7 @@
 | 语音代码 | M1–M4 已落地：`speech/` 七个类（含 `PcmMixer`）、`MainActivity` 接线、设置开关、三音色 96 段资源、语速三档、音色三选一、15ms 交叉淡化、耳机拔出停声、音频焦点释放 | 源码、`git status` |
 | 语音资源 | 96 个 PCM（`v_`/`vy_`/`vz_` 各 32 段），合计 **1,388,892 bytes**；晓晓 483,030 / 晓伊 409,326 / 云希 496,536；`err` 0.898s、`long` 1.015s（修复渲染截断后） | `tokens.tsv`、`res/raw`、APK 内资源核对 |
 | 工具脚本 | `tokens.tsv`、`synth_edge.py`、`synth_sapi.ps1`、`render.ps1`、`check_tokens.py` 已建，`check_tokens.py` 已扩到三音色；`tools/adb/` 已有 `verify_voice.py`、`collect_latency.py`、`analyze_audio.ps1` | `tools/voice`、`tools/adb` |
-| 真机 | Android 16 真机：87/87 自动化验收；延迟 20 对有效样本 P50 5ms / P95 7ms / max 8ms；静音模式按键抓包 5,698B；耳机拔出广播命中 `noisy,stop`；音频焦点请求/释放成对 | `ACCEPTANCE.md` §8 |
+| 真机 | Android 16 真机：87/87 自动化验收；延迟 20 对样本 P50 5ms / P95 7ms / max 8ms，200 连击 106 对 P95 9ms / max 11ms；静音模式按键抓包 5,698B；耳机拔出广播命中 `noisy,stop`；音频焦点请求/释放成对 | `ACCEPTANCE.md` §8 |
 | 结论 | **M1–M6 已完成；v1.0 release 已签名构建并发布** | GitHub Release、`ACCEPTANCE.md` |
 | 已修缺陷 | 2026-12-02：音色/语速/按键/结果/总开关热切换不生效；`MyPreferences` 五个语音属性已由构造时缓存改为 `get() = ...` 实时读取 | `MyPreferences.kt`、复测记录 |
 
