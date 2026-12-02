@@ -74,9 +74,10 @@ powershell tools\adb\analyze_audio.ps1 -Pcm dist\cap\last.pcm
 
 ## 6. 当前状态（2026-12-02）
 
-- 当前状态以 `docs/PLAN.md` §0 为准（2026-12-02 核查）：M0 已完成，分支 `feat/offline-voice`；M1–M3 代码已落地（`speech/` 六个类、`MainActivity` 接线、设置开关、三音色 96 段 PCM、语速三档、音色三选一），JVM 69 项单测与 `assembleDebug` 通过；`dist\offline-voice-calc-debug.apk` 8,657,153 bytes；三音色 96 段版已在真机 PJX110 / Android 16 做自动化验收（87 项全过，TalkBack/飞行/monkey 通过）。
-- 语音包：96 段 `res/raw/{v_,vy_,vz_}*.pcm` 合计 1,345,572 bytes；晓晓 430,082 / 晓伊 414,382 / 云希 501,108；三套均为 Edge `rate=-10%`，段首尾 20ms；`check_tokens.py` 三套一致。
+- 当前状态以 `docs/PLAN.md` §0 为准（2026-12-02 核查）：M0 已完成，当前分支 `main`；M1–M3 代码已落地（`speech/` 六个类、`MainActivity` 接线、设置开关、三音色 96 段 PCM、语速三档、音色三选一），JVM 69 项单测与 `assembleDebug` 通过；`dist\offline-voice-calc-debug.apk` 8,743,565 bytes；三音色 96 段版已在真机 PJX110 / Android 16 做自动化验收（87 项全过，TalkBack/飞行/monkey 通过），`err`/`long` 修复后 quick 回归 71/71。
+- 语音包：96 段 `res/raw/{v_,vy_,vz_}*.pcm` 合计 1,388,892 bytes；晓晓 483,030 / 晓伊 409,326 / 云希 496,536；三套均为 Edge `rate=-10%`，段首尾 20ms；`check_tokens.py` 三套一致。
 - 已修缺陷：音色/语速/按键/结果/总开关热切换不生效；`MyPreferences` 五个语音属性已改为实时 getter，设置改完立即生效，无需重建 Activity（2026-12-02 复测）。
+- 已修缺陷：`render.ps1` 的 `silenceremove stop_periods=1` 会在句中第一个停顿处截断整句，`v_long` 1.85s→0.258s、`v_err` 1.75s→0.463s；改为首尾各裁一次并保留句中停顿，三套重渲染后 `err`/`long` 0.7–1.0s。
 - 未完成：延迟埋点与 `collect_latency.py`、M4 耳机拔出 `ACTION_AUDIO_BECOMING_NOISY` / 15ms 交叉淡化、M5 人工听感与静音/耳机验证、M6 release 交付。
 - 构建注意：OneDrive ACL 阻止项目内 `app\build` 清空，需用 `D:\gradle-build\builddir.init.gradle` 临时 buildDir，或由用户修复 ACL。
 - 联网说明：工具链安装经用户授权；构建依赖走 `D:\gradle-home\init.d\mirrors.gradle`（Google Maven 直连 + 阿里云 public），Gradle 发行版走腾讯镜像，均为 M0 实测后选定；语音构建期走 Edge TTS，不进运行时。

@@ -139,8 +139,8 @@ adb shell monkey -p com.darkempire78.opencalculator.debug --throttle 80 -v 300
 
 | 项 | 目标 | 实测 |
 |---|---|---|
-| APK 体积 | debug 可安装，release 增量 ≤1.4MB | **8,705,368 bytes**（debug，96 段三音色） |
-| `res/raw` 合计 | ≤1.5MB | **1,345,572 bytes**（晓晓 430,082 / 晓伊 414,382 / 云希 501,108） |
+| APK 体积 | debug 可安装，release 增量 ≤1.4MB | **8,743,565 bytes**（debug，96 段三音色，渲染截断修复后） |
+| `res/raw` 合计 | ≤1.5MB | **1,388,892 bytes**（晓晓 483,030 / 晓伊 409,326 / 云希 496,536） |
 | `INTERNET` 权限 | 不存在 | **不存在**（`aapt dump badging/permissions` 均无） |
 | GPL-3.0 声明 | README + LICENSE 保留 | **README.md / LICENSE 均在** |
 
@@ -154,4 +154,4 @@ adb shell monkey -p com.darkempire78.opencalculator.debug --throttle 80 -v 300
 | 2026-12-02 | PJX110 / Android 16 | debug 8,705,368（三音色 96 段） | 语音层 69 项字节比对全过（18 主键 + 括号左右 + 长按清空 + 15/1234/3.14/−7/1÷0/长结果）；`1234` 结果 3,417.5ms 与 token 累计一致、段间空洞最大 67.6ms、峰值 −1.59dBFS；连按 20 次只留 1 段；音色三套重启后分别命中 `vy_`/`vz_`/`v_`；重启后慢 3,354ms / 快 2,550ms（基准 2,839ms）；TalkBack 开启后点键能输入但无 `voice_capture`；飞行模式可用；monkey 300 无崩溃/ANR | 音色、语速、按键/结果开关**热切换不生效**（prefs 已变，运行中的 `VoiceController` 仍用旧值；`MyPreferences` 的 `var = get...` 是构造时快照），需重建 Activity；延迟埋点未加、耳机、release、静音模式未测 | 自动化 `python tools\adb\verify_voice.py`；样片 `dist\cap\verify_1234_std.pcm` |
 | 2026-12-02 | PJX110 / Android 16 | debug 8,705,368（三音色 96 段） | `--quick` 71/71 通过（18 主键 + 括号 + 长按清空 + 5 条结果流 + 长结果 + 恢复校验） | — | 修正脚本：基线配置后强制重启，规避设置构造时缓存；结束恢复晓伊+慢 |
 | 2026-12-02 | PJX110 / Android 16 | debug 8,657,153（修复设置热切换） | 87/87 全过；语速热切换 慢 4,069 / 标准 3,519 / 快 3,115ms；音色热切换三套逐字节命中；6 项开关（按键/结果/总开关关闭后均无抓包、开启恢复）；持久化、连按打断、恢复原设置均过 | — | `MyPreferences` 五个语音属性改为实时 getter；重建安装；脚本新增 6 项开关测试 |
-| | | | | | |
+| 2026-12-02 | PJX110 / Android 16 | debug 8,743,565（修复 `err`/`long` 渲染截断） | `--quick` 71/71 全过；`1÷0` 命中 `v_err` 28,750 B（0.898s）；长结果命中 `eq+long` 48,536 B（`long` 1.015s）；其余按键/结果/恢复设置全过 | — | 根因：`silenceremove stop_periods=1` 在句中第一个停顿处截断；改为首尾各裁一次并保留句中停顿，三套重渲染 |

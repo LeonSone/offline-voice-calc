@@ -4,12 +4,12 @@
   - `zh-CN-XiaoxiaoNeural`（晓晓，温柔女声，默认）
   - `zh-CN-XiaoyiNeural`（晓伊，清亮女声）
   - `zh-CN-YunxiNeural`（云希，青年男声）
-- 生成方式：构建期运行 `tools/voice/synth_edge.py`，逐条合成 `tools/voice/build/edge*/v_*.mp3`；`render.ps1` 调 ffmpeg 裁静音、响度归一、补 20ms 头尾，输出 16kHz / 16-bit / mono PCM，分别落到 `res/raw/v_*`、`vy_*`、`vz_*`。
+- 生成方式：构建期运行 `tools/voice/synth_edge.py`，逐条合成 `tools/voice/build/edge*/v_*.mp3`；`render.ps1` 调 ffmpeg 只裁首尾静音（保留句中停顿）、响度归一、补 20ms 头尾，输出 16kHz / 16-bit / mono PCM，分别落到 `res/raw/v_*`、`vy_*`、`vz_*`。
 - 生成参数：`rate=-10%`、`pitch=-2Hz`；2026-12-02 三套各 32/32 段：
-  - 晓晓 `v_`：13.44s / 430,082 bytes
-  - 晓伊 `vy_`：12.95s / 414,382 bytes
-  - 云希 `vz_`：15.66s / 501,108 bytes
-  - 合计 1,345,572 bytes
+  - 晓晓 `v_`：15.10s / 483,030 bytes
+  - 晓伊 `vy_`：12.79s / 409,326 bytes
+  - 云希 `vz_`：15.52s / 496,536 bytes
+  - 合计 1,388,892 bytes
 - 原始文本：`tokens.tsv`；base 时长以该文件为准，另两套只换资源前缀。
 - 中间文件：`tools/voice/build/edge/`、`build/edge_yi/`、`build/edge_yun/`，已 gitignore，不随仓库分发。
 - 再生成：

@@ -8,13 +8,13 @@
 |---|---|---|
 | 仓库位置 | `D:\OneDrive\DouBao\offline-voice-calc` | 目录扫描 |
 | 上游基线 | OpenCalc `main @ 0584d61`，versionName 3.2.1 / versionCode 54，GPL-3.0 | `.git/logs/HEAD`、`app/build.gradle.kts` |
-| 当前分支 | `feat/offline-voice` | `.git/HEAD` |
-| 当前提交 | `0935afa`（文档 v5.1 + wrapper 镜像）；本轮语音代码提交见 `git log -1` | `.git/logs/HEAD` |
+| 当前分支 | `main`（`feat/offline-voice` 保留同提交） | `.git/HEAD` |
+| 当前提交 | `ff17872`（离线语音功能 + README/Release 整理）；语音渲染截断修复见后续提交 | `.git/logs/HEAD` |
 | 文档 | 五件套已完成：`AGENTS.md` + `PLAN` / `VOICE-PACK` / `ACCEPTANCE` / `MIGRATION` | `docs/`、仓库根 |
 | 工具链 | `D:\jdk17`（Microsoft OpenJDK 17.0.21.1）、`D:\android-sdk`（35 / build-tools 35.0.0）、`D:\ffmpeg` 9.0.2、`D:\Python313` 3.13.17 | `AGENTS.md` §3、`MIGRATION.md` §3/§4 |
-| 构建 | `:app:testDebugUnitTest` + `:app:assembleDebug` 通过；产物 `dist\offline-voice-calc-debug.apk`，**8,657,153 bytes（约 8.26MB）**；因 OneDrive 给 `app` 加了 `Deny DeleteSubdirectoriesAndFiles`，本轮用 `D:\gradle-build` 临时 buildDir 验证 | Gradle 输出、APK 文件 |
+| 构建 | `:app:testDebugUnitTest` + `:app:assembleDebug` 通过；产物 `dist\offline-voice-calc-debug.apk`，**8,743,565 bytes（约 8.34MB）**；因 OneDrive 给 `app` 加了 `Deny DeleteSubdirectoriesAndFiles`，本轮用 `D:\gradle-build` 临时 buildDir 验证 | Gradle 输出、APK 文件 |
 | 语音代码 | M1–M3 已落地：`speech/` 六个类、`MainActivity` 接线、设置开关、三音色 96 段资源、语速三档、音色三选一 | 源码、`git status` |
-| 语音资源 | 96 个 PCM（`v_`/`vy_`/`vz_` 各 32 段），合计 **1,345,572 bytes**；晓晓 430,082 / 晓伊 414,382 / 云希 501,108；`demo_full.wav` 1.403s / 44,940 bytes | `tokens.tsv`、`res/raw`、APK 内资源核对 |
+| 语音资源 | 96 个 PCM（`v_`/`vy_`/`vz_` 各 32 段），合计 **1,388,892 bytes**；晓晓 483,030 / 晓伊 409,326 / 云希 496,536；`err` 0.898s、`long` 1.015s（修复渲染截断后） | `tokens.tsv`、`res/raw`、APK 内资源核对 |
 | 工具脚本 | `tokens.tsv`、`synth_edge.py`、`synth_sapi.ps1`、`render.ps1`、`check_tokens.py` 已建，`check_tokens.py` 已扩到三音色；`tools/adb/` 已有 `verify_voice.py`（按键/结果字节比对、音色/语速/开关/打断/持久化）与 `analyze_audio.ps1`（空洞/峰值判定），`collect_latency.py` 待埋点后补 | `tools/voice`、`tools/adb` |
 | 真机 | PJX110 / Android 16 三音色版已装机自动化验收：87 项全过（按键/结果/音色/语速/开关/持久化/打断），拼接/TalkBack/飞行/monkey 通过；设置热切换已修复并复测 | `ACCEPTANCE.md` §8 |
 | 结论 | **M1–M3 代码、JVM/构建与三音色真机自动化验收完成，设置热切换缺陷已修；M4 其余（耳机/交叉淡化）与 M5–M6 未完成** | — |
@@ -146,7 +146,7 @@ offline-voice-calc/
 ### 4.3 资源与降级
 
 - `VoicePack` 用三组 `mapOf("d0" to R.raw.v_d0, ...)` 的常量表（`v_` 晓晓、`vy_` 晓伊、`vz_` 云希），保证 `shrinkResources` 不会裁掉 raw。
-- `Application.onCreate` 按当前音色预加载为 `Map<String, ShortArray>`；单套约 **430KB**（晓晓 32 段 430,082 bytes），切换音色时懒加载并缓存，常驻可接受。
+- `Application.onCreate` 按当前音色预加载为 `Map<String, ShortArray>`；单套约 **483KB**（晓晓 32 段 483,030 bytes），切换音色时懒加载并缓存，常驻可接受。
 - 设置页切换音色时由 `SettingsFragment` 立即 `VoicePack.preload`，避免第一次按键时才读 raw。
 - 缺失 token 时 `Log.w("VoicePack", "missing token: xxx")` 并静默跳过，不崩溃。
 - `VoiceCapture` 只在 `BuildConfig.DEBUG` 下把本次送入 `AudioTrack` 的 PCM 覆盖写到 `filesDir/voice_capture/last.pcm`，上限 5 秒；release 不落盘。
@@ -172,12 +172,12 @@ v1 共 **32 个 token × 3 音色 = 96 段**，完整表、参数、录制/替�
 
 按实际渲染结果（`tokens.tsv` 已回写晓晓 base 时长）：
 
-- 晓晓 32 段 PCM（含每段 20ms 首尾静音）合计 **13.44s / 430,082 bytes**；
-- 晓伊 32 段合计 **414,382 bytes**；云希 32 段合计 **501,108 bytes**；
-- 三套合计 **1,345,572 bytes**（约 1.28MiB），APK 内压缩后约 1.10MiB；
+- 晓晓 32 段 PCM（含每段 20ms 首尾静音）合计 **15.10s / 483,030 bytes**；
+- 晓伊 32 段合计 **409,326 bytes / 12.79s**；云希 32 段合计 **496,536 bytes / 15.52s**；
+- 三套合计 **1,388,892 bytes**（约 1.32MiB），APK 内压缩后约 1.16MiB；
 - 16kHz / 16-bit / 单声道 = 32KB/s；
-- `demo_full.wav`（晓晓 -10%）实测 **1.403s / 44,940 bytes**；
-- `res/raw` 预算上限 **1.5MB**，APK 增量目标 **≤1.4MB**（debug APK 实测 8,705,368 bytes，release 增量待 M6）。
+- `demo_full.wav`（晓晓 -10%）以重新生成结果为准；
+- `res/raw` 预算上限 **1.5MB**，APK 增量目标 **≤1.4MB**（debug APK 实测 8,743,565 bytes，release 增量待 M6）。
 
 ### 5.3 生成链路（M1 已落地）
 
@@ -253,7 +253,7 @@ v1 不纳入。若后续要做，另加约 19 段（`sin/cos/tan/asin/acos/atan/
 | 阶段 | 内容 | 退出条件 | 预估 |
 |---|---|---|---|
 | M0 工具链与构建 | 便携 JDK/SDK/Python 到 D 盘工具名目录；`GRADLE_USER_HOME=D:\gradle-home`；首次 `assembleDebug` 通过；建分支与首次提交 | APK 存在、分支/提交就位 | **已完成** |
-| M1 语音包 | `tokens.tsv` + `synth_edge.py` + `render.ps1` + `check_tokens.py`；生成三套各 32 段与 `demo_full.wav` | 96 段齐全、试听无“咯噔”、时长表回写、三套 token 同步检查通过 | **已完成**（晓晓 430,082 / 晓伊 414,382 / 云希 501,108 bytes；`check_tokens.py` OK） |
+| M1 语音包 | `tokens.tsv` + `synth_edge.py` + `render.ps1` + `check_tokens.py`；生成三套各 32 段与 `demo_full.wav` | 96 段齐全、试听无“咯噔”、时长表回写、三套 token 同步检查通过 | **已完成**（晓晓 483,030 / 晓伊 409,326 / 云希 496,536 bytes；`check_tokens.py` OK） |
 | M2 播放内核 | `VoicePack` / `ClipSpeaker` / `NumberSpeech` + JVM 单测 + 变速播放 | 单测全绿；真机冒烟能出声；缺失 token 不崩；三档变速生效 | **代码与 JVM 单测完成**；旧版真机单键/结果/错误冒烟通过；变速待真机试听 |
 | M3 接线 | `keyFeedback`、等号/错误、设置项、字符串、TalkBack 让位、语速/音色 | 默认键盘全可读；等号合句；设置即时生效；TalkBack 不双读 | **代码完成**；旧版真机冒烟覆盖单键、等号合句、长按清空、按键开关；三音色/语速待真机 |
 | M4 打磨 | 长数字、E 记数、连按打断、耳机/静音、音频焦点；语速/音色提前完成 | 验收边界项全过；无 ANR/崩溃；P95 ≤80ms | 语速/音色已完成；`ACTION_AUDIO_BECOMING_NOISY` 与 15ms 交叉淡化待补 |
@@ -294,7 +294,7 @@ v1 不纳入。若后续要做，另加约 19 段（`sin/cos/tan/asin/acos/atan/
 | 23 | 印度分组 `1,23,456` | `ten d2 wan d3 qian d4 bai d5 ten d6` |
 | 24 | 空串 | 空列表 |
 
-另测：`NumberSpeech` 不依赖 Android 类，可直接 JVM 跑；本轮 `:app:testDebugUnitTest` 全绿（69 项，其中 `NumberSpeechTest` 33 项）。`VoicePack` 的三套 `R.raw` 已通过 APK 内资源核对（96 个、合计 1,345,572 bytes），未单独写仪器测试。
+另测：`NumberSpeech` 不依赖 Android 类，可直接 JVM 跑；本轮 `:app:testDebugUnitTest` 全绿（69 项，其中 `NumberSpeechTest` 33 项）。`VoicePack` 的三套 `R.raw` 已通过 APK 内资源核对（96 个、合计 1,388,892 bytes），未单独写仪器测试。
 
 ### 8.2 延迟埋点
 
@@ -354,4 +354,5 @@ tar -tf dist\offline-voice-calc-release.apk | Select-String "res/raw/v_"   # 32 
 | v5.1 | 2026-12-02 | 按只读审查修正：等号 1011 保留振动、long 判定优先于 E 记数、语速项移出 v1 验收、补 TalkBack 触发点、单段上限与 450KB 预算口径、指数 11–19 读法 |
 | v5.3 | 2026-12-02 | 语音改为构建期 Edge 神经语音（Xiaoxiao，rate -20%），32 段 / 15.50s / 495,964 bytes；结果改中文自然数读；单测 69 项；APK 8,650,186 bytes |
 | v5.4 | 2026-12-02 | 三音色（晓晓/晓伊/云希）各 32 段，合计 1,345,572 bytes；rate -10%、20ms 头尾；新增语速三档（0.85/1.0/1.15）与音色设置；`check_tokens.py` 校验三套；APK 8,705,368 bytes |
+| v5.5 | 2026-12-02 | 修复 `silenceremove stop_periods=1` 把句中停顿当结尾、截断 `err`/`long` 等整句的问题；改为首尾各裁一次并保留句中停顿；三套重新渲染后合计 1,388,892 bytes；真机 quick 71/71 通过；APK 8,743,565 bytes |
 | v5.2 | 2026-12-02 | M1–M3 落地后回写：实际 9.58s / 306,692 bytes、8 处普通键替换、JVM 55 项全绿、OneDrive ACL 构建绕行、耳机拔出/交叉淡化留 M4 |

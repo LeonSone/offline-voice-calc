@@ -51,9 +51,11 @@ $updated = foreach ($row in $rows) {
     $outName = if ($Variant) { "$Variant$($row.token)" } else { $row.file }
     $outPcm = Join-Path $RawDir ("{0}.pcm" -f $outName)
 
-    # 去首尾静音后补 20ms 头 + 20ms 尾；响度 -16 LUFS，峰值 -1.5 dBFS。
+    # 只裁首尾静音，保留句中停顿；补 20ms 头 + 20ms 尾；响度 -16 LUFS，峰值 -1.5 dBFS。
+    # 不能用 stop_periods=1：它会把第一个句中停顿当成流结尾，整段后半句被丢掉。
+    $trim = "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5:LRA=11,adelay=20|20,apad=pad_dur=0.02"
     & $Ffmpeg -hide_banner -loglevel error -y -i $inFile `
-        -af "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB:stop_periods=1:stop_duration=0.02:stop_threshold=-45dB,loudnorm=I=-16:TP=-1.5:LRA=11,adelay=20|20,apad=pad_dur=0.02" `
+        -af $trim `
         -ar 16000 -ac 1 -sample_fmt s16 -f s16le $outPcm | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "ffmpeg 渲染失败：$($row.file)" }
 

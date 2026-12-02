@@ -46,7 +46,7 @@
 | 运行期 | `VoicePack` 从 `res/raw` 读 PCM；`ClipSpeaker` 用单个 `AudioTrack`（`MODE_STREAM`）+ 单播放线程 + `generation` 计数器拼接与打断 |
 | 网络 | APK 不含 `INTERNET` 权限；运行时不调用任何 TTS 引擎或云服务 |
 
-内置三套语音共 **96 段 PCM（1,345,572 bytes）**：晓晓 430,082 B / 晓伊 414,382 B / 云希 501,108 B，各 32 段。
+内置三套语音共 **96 段 PCM（1,388,892 bytes）**：晓晓 483,030 B / 晓伊 409,326 B / 云希 496,536 B，各 32 段。
 
 ## 读数规则
 
@@ -155,7 +155,7 @@ powershell tools\adb\analyze_audio.ps1 -Pcm dist\cap\last.pcm
 ## 当前状态
 
 - 计算、主题、历史记录、科学模式沿用 OpenCalc `main @ 0584d61`（3.2.1 / 54）。
-- 语音层 M1–M3 已完成；PJX110 / Android 16 真机自动化验收 **87/87 通过**。
+- 语音层 M1–M3 已完成；PJX110 / Android 16 真机自动化验收 **87/87 通过**；`err` / `long` 截断修复后 quick 回归 **71/71 通过**。
 - 待完成：出声延迟埋点、耳机插拔与 15 ms 交叉淡化、静音模式人工听感、release 交付。
 - 详细里程碑与已知边界见 [docs/PLAN.md](docs/PLAN.md)。
 

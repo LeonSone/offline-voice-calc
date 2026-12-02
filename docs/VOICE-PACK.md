@@ -15,38 +15,38 @@
 
 | token | 文本 | 文件名 | 实测时长 | 说明 |
 |---|---|---|---|---|
-| d0 | 零 | `v_d0.pcm` | 0.382s | 数字 |
-| d1 | 一 | `v_d1.pcm` | 0.342s | |
-| d2 | 二 | `v_d2.pcm` | 0.388s | |
-| d3 | 三 | `v_d3.pcm` | 0.427s | |
-| d4 | 四 | `v_d4.pcm` | 0.441s | |
-| d5 | 五 | `v_d5.pcm` | 0.375s | |
-| d6 | 六 | `v_d6.pcm` | 0.374s | |
-| d7 | 七 | `v_d7.pcm` | 0.421s | |
-| d8 | 八 | `v_d8.pcm` | 0.380s | |
-| d9 | 九 | `v_d9.pcm` | 0.371s | |
-| dot | 点 | `v_dot.pcm` | 0.390s | 小数点 |
-| neg | 负 | `v_neg.pcm` | 0.408s | 负号 |
-| ten | 十 | `v_ten.pcm` | 0.466s | 十位 / 指数 |
-| bai | 百 | `v_bai.pcm` | 0.388s | 数词单位 |
-| qian | 千 | `v_qian.pcm` | 0.404s | 数词单位 |
-| wan | 万 | `v_wan.pcm` | 0.386s | 数词单位 |
-| yi | 亿 | `v_yi.pcm` | 0.367s | 数词单位 |
-| wanyi | 万亿 | `v_wanyi.pcm` | 0.565s | 15 位整数的最高单位 |
-| pow10 | 乘以十的 | `v_pow10.pcm` | 0.758s | 整句，科学计数法用 |
-| pow | 次方 | `v_pow.pcm` | 0.351s | |
-| add | 加 | `v_add.pcm` | 0.374s | |
-| sub | 减 | `v_sub.pcm` | 0.419s | |
-| mul | 乘 | `v_mul.pcm` | 0.396s | |
-| div | 除以 | `v_div.pcm` | 0.625s | |
-| percent | 百分比 | `v_percent.pcm` | 0.510s | `%` 键 |
-| lparen | 左括号 | `v_lparen.pcm` | 0.270s | |
-| rparen | 右括号 | `v_rparen.pcm` | 0.250s | |
-| eq | 等于 | `v_eq.pcm` | 0.562s | 结果前缀 |
-| clr | 清空 | `v_clr.pcm` | 0.648s | |
-| del | 退格 | `v_del.pcm` | 0.282s | |
-| err | 无法计算 | `v_err.pcm` | 0.463s | 兜底 |
-| long | 结果过长 | `v_long.pcm` | 0.258s | 超过 15 位时只读这一句 |
+| d0 | 零 | `v_d0.pcm` | 0.322s | 数字 |
+| d1 | 一 | `v_d1.pcm` | 0.282s | |
+| d2 | 二 | `v_d2.pcm` | 0.328s | |
+| d3 | 三 | `v_d3.pcm` | 0.367s | |
+| d4 | 四 | `v_d4.pcm` | 0.381s | |
+| d5 | 五 | `v_d5.pcm` | 0.315s | |
+| d6 | 六 | `v_d6.pcm` | 0.314s | |
+| d7 | 七 | `v_d7.pcm` | 0.361s | |
+| d8 | 八 | `v_d8.pcm` | 0.320s | |
+| d9 | 九 | `v_d9.pcm` | 0.311s | |
+| dot | 点 | `v_dot.pcm` | 0.330s | 小数点 |
+| neg | 负 | `v_neg.pcm` | 0.348s | 负号 |
+| ten | 十 | `v_ten.pcm` | 0.406s | 十位 / 指数 |
+| bai | 百 | `v_bai.pcm` | 0.328s | 数词单位 |
+| qian | 千 | `v_qian.pcm` | 0.344s | 数词单位 |
+| wan | 万 | `v_wan.pcm` | 0.326s | 数词单位 |
+| yi | 亿 | `v_yi.pcm` | 0.307s | 数词单位 |
+| wanyi | 万亿 | `v_wanyi.pcm` | 0.505s | 15 位整数的最高单位 |
+| pow10 | 乘以十的 | `v_pow10.pcm` | 0.919s | 整句，科学计数法用 |
+| pow | 次方 | `v_pow.pcm` | 0.559s | |
+| add | 加 | `v_add.pcm` | 0.314s | |
+| sub | 减 | `v_sub.pcm` | 0.359s | |
+| mul | 乘 | `v_mul.pcm` | 0.336s | |
+| div | 除以 | `v_div.pcm` | 0.565s | |
+| percent | 百分比 | `v_percent.pcm` | 0.766s | `%` 键 |
+| lparen | 左括号 | `v_lparen.pcm` | 0.755s | |
+| rparen | 右括号 | `v_rparen.pcm` | 0.734s | |
+| eq | 等于 | `v_eq.pcm` | 0.502s | 结果前缀 |
+| clr | 清空 | `v_clr.pcm` | 0.588s | |
+| del | 退格 | `v_del.pcm` | 0.590s | |
+| err | 无法计算 | `v_err.pcm` | 0.898s | 兜底 |
+| long | 结果过长 | `v_long.pcm` | 1.015s | 超过 15 位时只读这一句 |
 
 > 表内文件名与时长是晓晓 base（`v_`，2026-12-02 `rate=-10%` 实测）。晓伊把前缀换成 `vy_`，云希换成 `vz_`，token 名不变；`tokens.tsv` 只记录 base 时长。
 
@@ -87,15 +87,14 @@
 | 响度 | -16 LUFS（各段一致） |
 | 峰值 | ≤ -1.5 dBFS，禁止削波；实测 `demo_full` 峰值 -1.6 dBFS |
 | 段首段尾 | 各留 20ms 静音 |
-| 单段长度 | 多数 0.25–0.65s；`pow10` 0.758s 例外，上限 1.0s |
-| 晓晓 `v_` | 32 段，**430,082 bytes / 13.44s** |
-| 晓伊 `vy_` | 32 段，**414,382 bytes / 12.95s** |
-| 云希 `vz_` | 32 段，**501,108 bytes / 15.66s** |
-| 三套合计 | **1,345,572 bytes**（APK 内压缩后约 1.10MiB） |
+| 单段长度 | 多数 0.30–0.60s；`pow10` 0.919s、`err` 0.898s、`long` 1.015s，上限 1.1s |
+| 晓晓 `v_` | 32 段，**483,030 bytes / 15.10s** |
+| 晓伊 `vy_` | 32 段，**409,326 bytes / 12.79s** |
+| 云希 `vz_` | 32 段，**496,536 bytes / 15.52s** |
+| 三套合计 | **1,388,892 bytes**（APK 内压缩后约 1.16MiB） |
 | `res/raw` 预算 | ≤1.5MB |
-| `demo_full.wav` | 1.403s / 44,940 bytes（晓晓 -10%） |
 
-体积算式：晓晓 13.44s × 32KB/s ≈ 430KB，实际落盘 430,082 bytes；三套按各自时长相加 1,345,572 bytes。
+体积算式：晓晓 15.10s × 32KB/s ≈ 483KB，实际落盘 483,030 bytes；三套按各自时长相加 1,388,892 bytes。
 
 除裁静音、统一响度、重采样外，不做降噪或变调，避免各段音色漂移。当前晓晓比旧 SAPI 版慢约 40%，比上一版 -20% 快约 15%，段间自然空洞约 50–80ms。
 
@@ -108,7 +107,7 @@ Android `res/raw` 的资源名只允许小写字母、数字、下划线，且�
 - `tokens.tsv` 的 `file` 列只写晓晓 `v_*`；另两套由 `render.ps1 -Variant` 自动加前缀
 - 不允许直接放 `0.pcm`、`加.pcm` 这类名字
 
-`tokens.tsv` 格式（Tab 分隔，32 行）：
+`tokens.tsv` 格式（Tab 分隔，32 行；下表为示例节选，实际值以文件为准）：
 
 ```tsv
 token	text	file	duration_ms
