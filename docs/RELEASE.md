@@ -36,6 +36,6 @@ apksigner verify --print-certs D:\gradle-build\offline-voice-calc\app\outputs\ap
 
 ## 发布
 
-- GitHub tag：`v1.0`
+- GitHub tag：`v1.0`（指向包含静音开关的合并提交）
 - Release：`https://github.com/LeonSone/offline-voice-calc/releases/tag/v1.0`
-- 附件：`OpenCalc-Voice-1.0-release.apk`
+- 附件：`OpenCalc-Voice-1.0-release.apk`（2026-12-02 已替换为 3,642,353 bytes 的最终包，旧 3,641,556 bytes 不再提供）
