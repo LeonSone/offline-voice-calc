@@ -17,7 +17,10 @@ Thumbs.db
 .idea
 .gradle
 /build
+app/build/
 /captures
+/cap/
+*.tar
 
 # NDK
 obj/
