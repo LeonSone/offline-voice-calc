@@ -21,7 +21,7 @@
 
 ## 下载
 
-正式版：[v1.0](https://github.com/LeonSone/offline-voice-calc/releases/tag/v1.0)，release 签名，3,641,556 bytes。历史测试版（已被 v1.0 取代）：[v3.2.1-voice.2](https://github.com/LeonSone/offline-voice-calc/releases/tag/v3.2.1-voice.2)。
+正式版：[v1.0](https://github.com/LeonSone/offline-voice-calc/releases/tag/v1.0)，release 签名，3,642,353 bytes。历史测试版（已被 v1.0 取代）：[v3.2.1-voice.2](https://github.com/LeonSone/offline-voice-calc/releases/tag/v3.2.1-voice.2)。
 
 ## 截图
 
@@ -165,8 +165,7 @@ powershell tools\adb\analyze_audio.ps1 -Pcm dist\cap\last.pcm
 - 语音层 M1–M6 已完成：Android 16 真机自动化验收 **87/87 通过**，quick 回归 **71/71 通过**；五项主观听感建议维护者装机复听。
 - 片段拼接改为 **15ms 线性交叉淡化**；耳机拔出广播停止播放；音频焦点在每次播报结束后释放。
 - 延迟：按键到首次 `AudioTrack.write`，P50 **5ms**、P95 **7ms**、最大 **8ms**（20 对有效样本）；200 次连击 P95 **9ms**、最大 **11ms**（106 对有效样本）。
-- v1.0 release APK：3,641,556 bytes，release 签名，`versionName 1.0` / `versionCode 55`，96 段 PCM，无 `INTERNET`。
-- 当前 `main` 已加入“静音时播报”开关（默认关闭）；v1.0 Release APK 尚未包含该开关，发版时再升版本号。
+- v1.0 release APK：3,642,353 bytes，release 签名，`versionName 1.0` / `versionCode 55`，96 段 PCM，无 `INTERNET`；“静音时播报”开关已合并进本版，默认关闭。
 - 详细里程碑与已知边界见 [docs/PLAN.md](docs/PLAN.md)，验收记录见 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)。
 
 ## 许可与致谢

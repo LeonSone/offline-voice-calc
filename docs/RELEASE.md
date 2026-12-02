@@ -10,8 +10,10 @@
 | debug applicationId | `com.darkempire78.opencalculator.debug` |
 | 签名 | 独立 release keystore（非 debug key） |
 | 证书 SHA-256 | `9939f83db113ee1f47a9a3627b9f730eb971145b9798502f019dc131409f9732` |
-| APK | `dist\OpenCalc-Voice-1.0-release.apk` / 3,641,556 bytes |
-| SHA-256 | `24446406A75E912318D822296B018A4DB2BA8EFEF5B79BBB34D633D451FE190A` |
+| APK | `dist\OpenCalc-Voice-1.0-release.apk` / 3,642,353 bytes |
+| SHA-256 | `6792574D15AABEE62248586D01B9700A9DAD3333E9232E47EA4343ED5E39494F` |
+
+本版包含“静音时播报”开关，默认关闭：铃声静音/振动下不朗读按键与结果，开启后照常朗读；TalkBack 路径不受影响。
 
 ## 签名材料
 
