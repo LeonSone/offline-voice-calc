@@ -21,7 +21,7 @@
 
 ## 下载
 
-正式版：[v1.0](https://github.com/LeonSone/offline-voice-calc/releases/tag/v1.0)，release 签名，3,641,556 bytes。测试版：[v3.2.1-voice.2](https://github.com/LeonSone/offline-voice-calc/releases/tag/v3.2.1-voice.2)。
+正式版：[v1.0](https://github.com/LeonSone/offline-voice-calc/releases/tag/v1.0)，release 签名，3,641,556 bytes。历史测试版（已被 v1.0 取代）：[v3.2.1-voice.2](https://github.com/LeonSone/offline-voice-calc/releases/tag/v3.2.1-voice.2)。
 
 ## 截图
 
