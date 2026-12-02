@@ -1,8 +1,10 @@
 package com.darkempire78.opencalculator.speech
 
 import android.content.Context
+import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.accessibility.AccessibilityManager
 import android.widget.TextView
 import com.darkempire78.opencalculator.MyPreferences
@@ -23,10 +25,13 @@ class VoiceController(
     private val mainHandler = Handler(Looper.getMainLooper())
     private val accessibilityManager =
         appContext.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+    private val audioManager =
+        appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
 
     fun onKey(tokens: List<String>) {
         if (tokens.isEmpty() || isTalkBackEnabled()) return
         if (!preferences.voiceEnabled || !preferences.keyVoiceEnabled) return
+        if (shouldSkipForQuietMode()) return
         val clips = clipsFor(tokens, currentVoice())
         if (clips.isNotEmpty()) speaker.speak(clips, rateFactor())
     }
@@ -41,6 +46,7 @@ class VoiceController(
             }
             return
         }
+        if (shouldSkipForQuietMode()) return
 
         val symbols = DecimalFormatSymbols.getInstance()
         val tokens = NumberSpeech.tokens(
@@ -65,6 +71,7 @@ class VoiceController(
             }
             return
         }
+        if (shouldSkipForQuietMode()) return
 
         VoicePack.get(appContext, currentVoice(), "err")?.let {
             speaker.speak(listOf(it), rateFactor())
@@ -81,6 +88,18 @@ class VoiceController(
 
     private fun isTalkBackEnabled(): Boolean =
         accessibilityManager?.isTouchExplorationEnabled == true
+
+    /**
+     * 静音/振动模式下默认不播报；用户显式开启“静音时播报”后才继续发声。
+     * TalkBack 分支在这之前已经返回，不受此开关影响。
+     */
+    private fun shouldSkipForQuietMode(): Boolean {
+        if (preferences.voiceInSilentMode) return false
+        val mode = audioManager?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL
+        val quiet = mode != AudioManager.RINGER_MODE_NORMAL
+        if (quiet) Log.d("VoiceClip", "silent,skip")
+        return quiet
+    }
 
     private fun currentVoice(): String =
         VoicePack.normalize(preferences.voiceTimbre)

@@ -17,7 +17,7 @@
 | 7 | 错误态 | 除以 0 / 域错误 读"无法计算" | ✓ 1÷0 命中 v_err |
 | 8 | 清空/退格 | 分别读"清空""退格" | ✓ AC/退格/长按退格=清空 |
 | 9 | 连按 | 快速连按 5 个键，只听到最近 1–2 个，不排队重播 | ✓ 连按 20 次只留最后 1 段（11,122B） |
-| 10 | 静音模式 | 手机静音/振动模式下仍按设置播报（音频走 `USAGE_ASSISTANCE_ACCESSIBILITY`） | ✓ 静音模式下按键抓包 5,698B；铃声静音仅 muted system/ring/notification，媒体流不在其中 |
+| 10 | 静音模式 | “静音时播报”默认关闭：铃声静音/振动下不朗读；开启后照常朗读；正常模式不受影响 | ✓ 关闭：静音与振动均命中 `silent,skip`、无抓包；开启：静音下按键 5,698B、`1+1` 结果 18,578B；正常模式 5,698B |
 | 11 | 耳机切换 | 插拔耳机不崩溃、不丢声道 | ✓ 广播路径：`ACTION_AUDIO_BECOMING_NOISY` 命中 `VoiceClip: noisy,stop`，播放停止；物理插拔建议复测 |
 | 12 | TalkBack 让位 | 开启 TalkBack 后自建语音关闭，只剩系统朗读 | ✓ 开启后点键能输入，`voice_capture` 不落盘 |
 | 13 | 飞行模式 | 开飞行模式全功能可用 | ✓ 按键与 1+1=2 结果均正常 |
@@ -159,3 +159,4 @@ adb shell monkey -p com.darkempire78.opencalculator.debug --throttle 80 -v 300
 | 2026-12-02 | Android 16 真机 | debug 8,743,565（修复 `err`/`long` 渲染截断） | `--quick` 71/71 全过；`1÷0` 命中 `v_err` 28,750 B（0.898s）；长结果命中 `eq+long` 48,536 B（`long` 1.015s）；其余按键/结果/恢复设置全过 | — | 根因：`silenceremove stop_periods=1` 在句中第一个停顿处截断；改为首尾各裁一次并保留句中停顿，三套重渲染 |
 | 2026-12-02 | Android 16 真机 | debug 8,644,753（15ms 交叉淡化，最终包） | 87/87 全过（18 主键 + 括号 + 长按清空 + 5 条结果流 + 长结果 + 音色/语速/6 项开关/持久化/打断/恢复）；语速慢 3,354 / 标准 2,900 / 快 2,566ms；延迟 20 对 P50 5ms / P95 7ms / max 8ms，200 连击 106 对 P95 9ms / max 11ms；冷启动首键 63ms；静音模式抓包 5,698B；耳机广播命中 `VoiceClip: noisy,stop`；音频焦点请求/释放成对 | 人工听感五项待维护者复听；物理耳机插拔未做 | `PcmMixer` 15ms 线性淡化；`ACTION_AUDIO_BECOMING_NOISY`；焦点播报后释放 |
 | 2026-12-02 | Android 16 真机 | release 3,641,556（versionName 1.0 / versionCode 55） | `assembleRelease` 通过；release 签名证书 SHA-256 `9939f83d...409f9732`；96 个 PCM 进包；无 `INTERNET`；装机后可输入并计算，音频焦点 `USAGE_ASSISTANCE_ACCESSIBILITY` 生效 | 人工听感建议复听 | 独立 release keystore，`keystore.properties` 本地不入库；APK `dist\OpenCalc-Voice-1.0-release.apk` |
+| 2026-12-02 | Android 16 真机 | debug 9,663,410（新增静音时播报开关） | 默认关闭：正常模式按键 5,698B；`SILENT` / `VIBRATE` 下无抓包并命中 `VoiceClip: silent,skip`；开启后 `SILENT` 下按键 5,698B、`1+1` 结果 18,578B；quick 回归 71/71 | v1.0 Release APK 尚未包含；未发新 Release | 设置项 `KEY_VOICE_SILENT_MODE_ENABLED`，`VoiceController` 在 TalkBack 分支之后判断 `AudioManager.ringerMode` |

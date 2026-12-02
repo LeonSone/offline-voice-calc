@@ -63,6 +63,7 @@ powershell tools\adb\analyze_audio.ps1 -Pcm dist\cap\last.pcm
 5. **录音旁路只在 debug 生效**：`VoiceCapture` 必须由 `BuildConfig.DEBUG` 控制，release 不落盘。
 6. **不改计算内核**。语音层只消费 `formattedResult` 字符串，不参与求值。
 7. **单点发声**：普通按键只在 `keyFeedback` 里发声；等号只在 `VoiceController.onResult` 里合句；长按清空是唯一直接调 `VoiceController.onKey("clr")` 的例外。其余调用点不得散落发声，否则双读。
+8. **静音/振动默认让位**：`MyPreferences.voiceInSilentMode` 默认 `false`；`VoiceController` 在 TalkBack 分支之后、发声之前检查 `AudioManager.ringerMode`，静音/振动直接跳过。用户显式开启后才在静音模式下播报。
 
 ## 5. 工作流
 
@@ -79,6 +80,7 @@ powershell tools\adb\analyze_audio.ps1 -Pcm dist\cap\last.pcm
 - 已修缺陷：音色/语速/按键/结果/总开关热切换不生效；`MyPreferences` 五个语音属性已改为实时 getter，设置改完立即生效，无需重建 Activity（2026-12-02 复测）。
 - 已修缺陷：`render.ps1` 的 `silenceremove stop_periods=1` 会在句中第一个停顿处截断整句，`v_long` 1.85s→0.258s、`v_err` 1.75s→0.463s；改为首尾各裁一次并保留句中停顿，三套重渲染后 `err`/`long` 0.7–1.0s。
 - 已补：`PcmMixer` 15ms 线性交叉淡化；`ACTION_AUDIO_BECOMING_NOISY` 停声；播报结束后释放音频焦点；`collect_latency.py` 已接入 `VoiceLatency` 埋点。
+- 新增：设置页“静音时播报”开关（默认关闭，铃声静音/振动时不发声）；`VoiceController` 在 TalkBack 分支后判断，TalkBack 不受影响。v1.0 Release APK 尚未包含该开关。
 - v1.0 release：`dist\OpenCalc-Voice-1.0-release.apk`，3,641,556 bytes，`versionName 1.0` / `versionCode 55`，独立 release keystore 签名；keystore 与 `keystore.properties` 均在本地、被 `.gitignore` 排除，**不要入库或外传**。
 - 构建注意：OneDrive ACL 阻止项目内 `app\build` 清空，需用 `D:\gradle-build\builddir.init.gradle` 临时 buildDir，或由用户修复 ACL。
 - 联网说明：工具链安装经用户授权；构建依赖走 `D:\gradle-home\init.d\mirrors.gradle`（Google Maven 直连 + 阿里云 public），Gradle 发行版走腾讯镜像，均为 M0 实测后选定；语音构建期走 Edge TTS，不进运行时。

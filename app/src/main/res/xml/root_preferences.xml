@@ -209,6 +209,16 @@
             app:defaultValue="true"
             app:widgetLayout="@drawable/material_switch" />
 
+        <SwitchPreferenceCompat
+            app:key="darkempire78.opencalculator.KEY_VOICE_SILENT_MODE_ENABLED"
+            app:title="@string/settings_general_voice_silent_mode"
+            app:summary="@string/settings_general_voice_silent_mode_desc"
+            app:dependency="darkempire78.opencalculator.KEY_VOICE_ENABLED"
+            app:icon="@drawable/vibrate"
+            app:singleLineTitle="false"
+            app:defaultValue="false"
+            app:widgetLayout="@drawable/material_switch" />
+
         <ListPreference
             app:key="darkempire78.opencalculator.KEY_VOICE_RATE"
             app:title="@string/settings_general_voice_rate"

@@ -40,6 +40,7 @@
 - **TalkBack 让位**：检测到触摸探索开启时关闭自建语音，交给系统朗读，避免双重播报。
 - **耳机拔出保护**：收到 `ACTION_AUDIO_BECOMING_NOISY` 立即停声，避免外放突袭。
 - **接缝交叉淡化**：相邻片段重叠 15ms 线性混合，消除拼接“咔哒”声。
+- **静音时播报开关**：默认关闭；关闭时铃声静音/振动下不朗读，开启后照常朗读。
 - **飞行模式可用**：所有音频来自 APK 内置资源，断网不影响功能。
 
 科学模式里的 `sin/cos/tan/ln/log/√/x²/π/e/INV` 等扩展键目前只振动、不播报，属于 v1 的明确边界。
@@ -165,6 +166,7 @@ powershell tools\adb\analyze_audio.ps1 -Pcm dist\cap\last.pcm
 - 片段拼接改为 **15ms 线性交叉淡化**；耳机拔出广播停止播放；音频焦点在每次播报结束后释放。
 - 延迟：按键到首次 `AudioTrack.write`，P50 **5ms**、P95 **7ms**、最大 **8ms**（20 对有效样本）；200 次连击 P95 **9ms**、最大 **11ms**（106 对有效样本）。
 - v1.0 release APK：3,641,556 bytes，release 签名，`versionName 1.0` / `versionCode 55`，96 段 PCM，无 `INTERNET`。
+- 当前 `main` 已加入“静音时播报”开关（默认关闭）；v1.0 Release APK 尚未包含该开关，发版时再升版本号。
 - 详细里程碑与已知边界见 [docs/PLAN.md](docs/PLAN.md)，验收记录见 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)。
 
 ## 许可与致谢

@@ -32,6 +32,8 @@
     <string name="settings_general_voice_key_desc">按下按键时朗读</string>
     <string name="settings_general_voice_result">结果播报</string>
     <string name="settings_general_voice_result_desc">按下等号后朗读计算结果</string>
+    <string name="settings_general_voice_silent_mode">静音时播报</string>
+    <string name="settings_general_voice_silent_mode_desc">关闭后，铃声静音或振动时不朗读按键与结果</string>
     <string name="settings_general_voice_rate">语速</string>
     <string name="settings_general_voice_timbre">音色</string>
     <string name="voice_rate_slow">慢</string>

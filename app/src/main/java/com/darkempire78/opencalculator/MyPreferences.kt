@@ -19,6 +19,7 @@ class MyPreferences(context: Context) {
         private const val KEY_VOICE_ENABLED = "darkempire78.opencalculator.KEY_VOICE_ENABLED"
         private const val KEY_VOICE_KEY_ENABLED = "darkempire78.opencalculator.KEY_VOICE_KEY_ENABLED"
         private const val KEY_VOICE_RESULT_ENABLED = "darkempire78.opencalculator.KEY_VOICE_RESULT_ENABLED"
+        private const val KEY_VOICE_SILENT_MODE_ENABLED = "darkempire78.opencalculator.KEY_VOICE_SILENT_MODE_ENABLED"
         private const val KEY_VOICE_RATE = "darkempire78.opencalculator.KEY_VOICE_RATE"
         private const val KEY_VOICE_TIMBRE = "darkempire78.opencalculator.KEY_VOICE_TIMBRE"
         private const val KEY_HISTORY = "darkempire78.opencalculator.HISTORY_ELEMENTS"
@@ -57,6 +58,9 @@ class MyPreferences(context: Context) {
     var resultVoiceEnabled: Boolean
         get() = preferences.getBoolean(KEY_VOICE_RESULT_ENABLED, true)
         set(value) = preferences.edit().putBoolean(KEY_VOICE_RESULT_ENABLED, value).apply()
+    var voiceInSilentMode: Boolean
+        get() = preferences.getBoolean(KEY_VOICE_SILENT_MODE_ENABLED, false)
+        set(value) = preferences.edit().putBoolean(KEY_VOICE_SILENT_MODE_ENABLED, value).apply()
     var voiceRate: Int
         get() = readIntLike(KEY_VOICE_RATE, 1)
         set(value) = preferences.edit().putString(KEY_VOICE_RATE, value.toString()).apply()

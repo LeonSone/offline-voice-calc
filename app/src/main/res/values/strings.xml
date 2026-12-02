@@ -99,6 +99,8 @@
     <string name="settings_general_voice_key_desc">Speak each key press</string>
     <string name="settings_general_voice_result">Result speech</string>
     <string name="settings_general_voice_result_desc">Speak the calculation result after equals</string>
+    <string name="settings_general_voice_silent_mode">Speak in silent mode</string>
+    <string name="settings_general_voice_silent_mode_desc">When off, keep key and result speech quiet while the ringer is silent or vibrating</string>
     <string name="settings_general_voice_rate">Speech rate</string>
     <string name="settings_general_voice_timbre">Voice timbre</string>
     <string name="voice_rate_slow">Slow</string>

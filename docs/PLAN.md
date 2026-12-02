@@ -15,8 +15,9 @@
 | 语音代码 | M1–M4 已落地：`speech/` 七个类（含 `PcmMixer`）、`MainActivity` 接线、设置开关、三音色 96 段资源、语速三档、音色三选一、15ms 交叉淡化、耳机拔出停声、音频焦点释放 | 源码、`git status` |
 | 语音资源 | 96 个 PCM（`v_`/`vy_`/`vz_` 各 32 段），合计 **1,388,892 bytes**；晓晓 483,030 / 晓伊 409,326 / 云希 496,536；`err` 0.898s、`long` 1.015s（修复渲染截断后） | `tokens.tsv`、`res/raw`、APK 内资源核对 |
 | 工具脚本 | `tokens.tsv`、`synth_edge.py`、`synth_sapi.ps1`、`render.ps1`、`check_tokens.py` 已建，`check_tokens.py` 已扩到三音色；`tools/adb/` 已有 `verify_voice.py`、`collect_latency.py`、`analyze_audio.ps1` | `tools/voice`、`tools/adb` |
-| 真机 | Android 16 真机：87/87 自动化验收；延迟 20 对样本 P50 5ms / P95 7ms / max 8ms，200 连击 106 对 P95 9ms / max 11ms；静音模式按键抓包 5,698B；耳机拔出广播命中 `noisy,stop`；音频焦点请求/释放成对 | `ACCEPTANCE.md` §8 |
+| 真机 | Android 16 真机：87/87 自动化验收；延迟 20 对样本 P50 5ms / P95 7ms / max 8ms，200 连击 106 对 P95 9ms / max 11ms；静音/振动默认关闭时无抓包，开启后按键 5,698B；耳机拔出广播命中 `noisy,stop`；音频焦点请求/释放成对 | `ACCEPTANCE.md` §8 |
 | 结论 | **M1–M6 已完成；v1.0 release 已签名构建并发布** | GitHub Release、`ACCEPTANCE.md` |
+| 未发布增量 | 2026-12-02：`main` 新增“静音时播报”开关，默认关闭；v1.0 Release APK 尚未包含，发版时再升版本号 | 源码、`ACCEPTANCE.md` |
 | 已修缺陷 | 2026-12-02：音色/语速/按键/结果/总开关热切换不生效；`MyPreferences` 五个语音属性已由构造时缓存改为 `get() = ...` 实时读取 | `MyPreferences.kt`、复测记录 |
 
 ## 1. 目标与非目标
@@ -356,3 +357,4 @@ tar -tf dist\offline-voice-calc-release.apk | Select-String "res/raw/v_"   # 32 
 | v5.5 | 2026-12-02 | 修复 `silenceremove stop_periods=1` 把句中停顿当结尾、截断 `err`/`long` 等整句的问题；改为首尾各裁一次并保留句中停顿；三套重新渲染后合计 1,388,892 bytes；真机 quick 71/71 通过；APK 8,743,565 bytes |
 | v5.2 | 2026-12-02 | M1–M3 落地后回写：实际 9.58s / 306,692 bytes、8 处普通键替换、JVM 55 项全绿、OneDrive ACL 构建绕行、耳机拔出/交叉淡化留 M4 |
 | v5.6 | 2026-12-02 | M4 收尾：`PcmMixer` 15ms 交叉淡化、`ACTION_AUDIO_BECOMING_NOISY` 停声、音频焦点请求/释放成对、延迟埋点与 `collect_latency.py`；M5 自动验收 87/87；M6 独立 release keystore、versionName 1.0 / versionCode 55、release APK 3,641,556 bytes；发布 v1.0 |
+| v5.7 | 2026-12-02 | 新增“静音时播报”开关（默认关闭）；关闭时 `AudioManager.ringerMode` 为静音/振动则跳过按键、结果与错误播报；TalkBack 分支不变；真机验证关闭/开启/正常模式与 quick 71/71；未发新 Release |
