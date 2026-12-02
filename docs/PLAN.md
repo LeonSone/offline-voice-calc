@@ -1,6 +1,6 @@
 # 纯离线语音计算器 · 实施计划
 
-> 版本 v5.6（2026-12-02）。本文件是唯一计划源：状态以 §0 为准，协作规则见 `AGENTS.md`，词表见 `docs/VOICE-PACK.md`，验收见 `docs/ACCEPTANCE.md`，迁移历史见 `docs/MIGRATION.md`。
+> 版本 v5.7（2026-12-02）。本文件是唯一计划源：状态以 §0 为准，协作规则见 `AGENTS.md`，词表见 `docs/VOICE-PACK.md`，验收见 `docs/ACCEPTANCE.md`，迁移历史见 `docs/MIGRATION.md`。
 
 ## 0. 状态快照（2026-12-02 核查）
 
