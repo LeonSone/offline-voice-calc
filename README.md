@@ -19,6 +19,10 @@
 
 > 本项目不是 OpenCalc 官方版本。上游版权与 GPL-3.0 许可见 [LICENSE](LICENSE)。
 
+## 下载
+
+当前公开测试版：[v3.2.1-voice.2](https://github.com/LeonSone/offline-voice-calc/releases/tag/v3.2.1-voice.2)，debug 签名，8,743,565 bytes。正式 v1.0 待 M4/M5/M6 收尾后发布。
+
 ## 截图
 
 | 计算器 | 结果播报 | 语音设置 |

@@ -9,7 +9,7 @@
 | 仓库位置 | `D:\OneDrive\DouBao\offline-voice-calc` | 目录扫描 |
 | 上游基线 | OpenCalc `main @ 0584d61`，versionName 3.2.1 / versionCode 54，GPL-3.0 | `.git/logs/HEAD`、`app/build.gradle.kts` |
 | 当前分支 | `main`（`feat/offline-voice` 保留同提交） | `.git/HEAD` |
-| 当前提交 | `9f365f1`（修复 `err`/`long` 渲染截断）；前序 `ff17872` 为离线语音功能与 README/Release 整理 | `.git/logs/HEAD` |
+| 当前提交 | `main` 最新提交（设备型号清理与 README 下载入口之后；以 `git rev-parse HEAD` 为准）；前序 `df46ffe` 记录 `err`/`long` 修复，`ff17872` 为离线语音功能与 README/Release 整理 | `.git/logs/HEAD` |
 | 文档 | 五件套已完成：`AGENTS.md` + `PLAN` / `VOICE-PACK` / `ACCEPTANCE` / `MIGRATION` | `docs/`、仓库根 |
 | 工具链 | `D:\jdk17`（Microsoft OpenJDK 17.0.21.1）、`D:\android-sdk`（35 / build-tools 35.0.0）、`D:\ffmpeg` 9.0.2、`D:\Python313` 3.13.17 | `AGENTS.md` §3、`MIGRATION.md` §3/§4 |
 | 构建 | `:app:testDebugUnitTest` + `:app:assembleDebug` 通过；产物 `dist\offline-voice-calc-debug.apk`，**8,743,565 bytes（约 8.34MB）**；因 OneDrive 给 `app` 加了 `Deny DeleteSubdirectoriesAndFiles`，本轮用 `D:\gradle-build` 临时 buildDir 验证 | Gradle 输出、APK 文件 |
